@@ -607,9 +607,6 @@
           <label>Institución:</label>
           <select id="slicerInst" class="slicer-select" onchange="aplicarFiltrosDashboard()">
             <option value="TODOS">Todas las Instituciones</option>
-            <option value="Colegio A">Colegio A</option>
-            <option value="Colegio B">Colegio B</option>
-            <option value="Colegio C">Colegio C</option>
           </select>
         </div>
         <div class="slicer-group">
@@ -1027,32 +1024,104 @@
   <script>
     // ESTADO CENTRAL DE LA APLICACIÓN
     const DATOS_INICIALES = [
-      { id: "EST001", nombre: "Mateo Salazar", doc: "1053812001", edad: 13, gen: "M", inst: "Colegio A", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 85, reto1: 88, parcial: 80, proy: 86, sust: 90, asis: 95 },
-      { id: "EST002", nombre: "Valentina Gomez", doc: "1053812002", edad: 14, gen: "F", inst: "Colegio A", nivel: "Creadores", docente: "Ana Martinez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 82, parcial: 85, proy: 81, sust: 84, asis: 92 },
-      { id: "EST003", nombre: "Santiago Perez", doc: "1053812003", edad: 15, gen: "M", inst: "Colegio B", nivel: "Innovadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 75, reto1: 78, parcial: 80, proy: 79, sust: 82, asis: 88 },
-      { id: "EST004", nombre: "Mariana Castro", doc: "1053812004", edad: 16, gen: "F", inst: "Colegio B", nivel: "Desarrolladores", docente: "Laura Restrepo", cohorte: "2026-1", est: "Activo", diag: 90, reto1: 88, parcial: 85, proy: 90, sust: 88, asis: 96 },
-      { id: "EST005", nombre: "Samuel Duque", doc: "1053812005", edad: 17, gen: "M", inst: "Colegio C", nivel: "Ingenieros", docente: "Laura Restrepo", cohorte: "2026-1", est: "Activo", diag: 92, reto1: 90, parcial: 95, proy: 90, sust: 92, asis: 98 },
-      { id: "EST006", nombre: "Camila Morales", doc: "1053812006", edad: 13, gen: "F", inst: "Colegio C", nivel: "Exploradores", docente: "Ana Martinez", cohorte: "2026-1", est: "Activo", diag: 84, reto1: 86, parcial: 82, proy: 87, sust: 88, asis: 91 },
-      { id: "EST007", nombre: "Nicolas Ospina", doc: "1053812007", edad: 14, gen: "M", inst: "Colegio A", nivel: "Creadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 65, reto1: 68, parcial: 60, proy: 64, sust: 66, asis: 78 },
-      { id: "EST008", nombre: "Luciana Rios", doc: "1053812008", edad: 15, gen: "F", inst: "Colegio A", nivel: "Innovadores", docente: "Laura Restrepo", cohorte: "2026-1", est: "Activo", diag: 78, reto1: 80, parcial: 76, proy: 81, sust: 80, asis: 89 },
-      { id: "EST009", nombre: "Alejandro Cardona", doc: "1053812009", edad: 16, gen: "M", inst: "Colegio B", nivel: "Desarrolladores", docente: "Ana Martinez", cohorte: "2026-1", est: "Activo", diag: 88, reto1: 86, parcial: 90, proy: 87, sust: 89, asis: 94 },
-      { id: "EST010", nombre: "Sara Henao", doc: "1053812010", edad: 17, gen: "F", inst: "Colegio C", nivel: "Ingenieros", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 90, reto1: 92, parcial: 91, proy: 92, sust: 90, asis: 97 },
-      { id: "EST011", nombre: "Emiliano Vargas", doc: "1053812011", edad: 13, gen: "M", inst: "Colegio A", nivel: "Exploradores", docente: "Laura Restrepo", cohorte: "2026-1", est: "Activo", diag: 86, reto1: 84, parcial: 88, proy: 85, sust: 87, asis: 93 },
-      { id: "EST012", nombre: "Daniela Aguirre", doc: "1053812012", edad: 14, gen: "F", inst: "Colegio B", nivel: "Creadores", docente: "Ana Martinez", cohorte: "2026-1", est: "Activo", diag: 81, reto1: 83, parcial: 79, proy: 84, sust: 82, asis: 90 },
-      { id: "EST013", nombre: "Sebastian Marin", doc: "1053812013", edad: 15, gen: "M", inst: "Colegio B", nivel: "Innovadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 68, reto1: 65, parcial: 62, proy: 67, sust: 64, asis: 76 },
-      { id: "EST014", nombre: "Juliana Franco", doc: "1053812014", edad: 16, gen: "F", inst: "Colegio C", nivel: "Desarrolladores", docente: "Laura Restrepo", cohorte: "2026-1", est: "Activo", diag: 89, reto1: 87, parcial: 90, proy: 88, sust: 89, asis: 95 },
-      { id: "EST015", nombre: "Lucas Mejia", doc: "1053812015", edad: 17, gen: "M", inst: "Colegio C", nivel: "Ingenieros", docente: "Ana Martinez", cohorte: "2026-1", est: "Activo", diag: 91, reto1: 90, parcial: 92, proy: 91, sust: 93, asis: 99 },
-      { id: "EST016", nombre: "Isabella Zuluaga", doc: "1053812016", edad: 13, gen: "F", inst: "Colegio A", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 85, reto1: 85, parcial: 86, proy: 84, sust: 86, asis: 92 },
-      { id: "EST017", nombre: "Martin Ceballos", doc: "1053812017", edad: 14, gen: "M", inst: "Colegio B", nivel: "Creadores", docente: "Laura Restrepo", cohorte: "2026-1", est: "Activo", diag: 83, reto1: 81, parcial: 84, proy: 82, sust: 83, asis: 91 },
-      { id: "EST018", nombre: "Salome Toro", doc: "1053812018", edad: 15, gen: "F", inst: "Colegio B", nivel: "Innovadores", docente: "Ana Martinez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 79, parcial: 81, proy: 78, sust: 80, asis: 88 },
-      { id: "EST019", nombre: "Joaquin Londono", doc: "1053812019", edad: 16, gen: "M", inst: "Colegio C", nivel: "Desarrolladores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 87, reto1: 89, parcial: 86, proy: 88, sust: 89, asis: 94 },
-      { id: "EST020", nombre: "Valeria Arango", doc: "1053812020", edad: 17, gen: "F", inst: "Colegio A", nivel: "Ingenieros", docente: "Laura Restrepo", cohorte: "2026-1", est: "Activo", diag: 93, reto1: 91, parcial: 94, proy: 92, sust: 93, asis: 98 }
+      { id: "EST001", nombre: "Acosta Gallego Sal", doc: "1056130", edad: 10, gen: "F", inst: "Santo Doming", nivel: "Creadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST002", nombre: "Alzate Serna Juan", doc: "1054882", edad: 13, gen: "M", inst: "Normal de S M", nivel: "Creadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST003", nombre: "Arias Kevin Santiag", doc: "1055834", edad: 12, gen: "M", inst: "Santo Doming", nivel: "Creadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST004", nombre: "Ariza Buitrago Sam", doc: "1056141", edad: 8, gen: "M", inst: "Seráfico San A", nivel: "Creadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST005", nombre: "Avila Gómez Emilia", doc: "1056133", edad: 12, gen: "F", inst: "Home Schooli", nivel: "Desarrolladores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST006", nombre: "Avila Gómez Victor", doc: "1056133", edad: 6, gen: "F", inst: "Home Schooli", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST007", nombre: "Botero Campiño Ju", doc: "1054888", edad: 8, gen: "M", inst: "Los Ángeles", nivel: "Creadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST008", nombre: "Botero Cardona Lu", doc: "1056129", edad: 13, gen: "M", inst: "Normal de S M", nivel: "Innovadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST009", nombre: "Bravo Valencia Kev", doc: "1196714", edad: 12, gen: "M", inst: "Santo Doming", nivel: "Creadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST010", nombre: "Bueno González Ju", doc: "1056134", edad: 11, gen: "M", inst: "La Consolata", nivel: "Innovadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST011", nombre: "Buitrago Arboleda S", doc: "1056129", edad: 13, gen: "M", inst: "Redentoristas", nivel: "Desarrolladores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST012", nombre: "Buritica Castro Sam", doc: "1056133", edad: 11, gen: "M", inst: "Colegio de Cr", nivel: "Desarrolladores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST013", nombre: "Cardona Montoya L", doc: "1127542", edad: 13, gen: "F", inst: "Home Schooli", nivel: "Innovadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST014", nombre: "García Gutiérrez Ju", doc: "1056138", edad: 14, gen: "M", inst: "Universitario", nivel: "Creadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST015", nombre: "González Valencia", doc: "1055759", edad: 13, gen: "F", inst: "Normal de S M", nivel: "Creadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST016", nombre: "Gutierrez Giraldo S", doc: "1054400", edad: 13, gen: "M", inst: "Instituto para l", nivel: "Ingenieros", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST017", nombre: "Henao Hernández M", doc: "1053129", edad: 13, gen: "M", inst: "La Consolata", nivel: "Ingenieros", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST018", nombre: "Hernández Gallego", doc: "1056129", edad: 13, gen: "M", inst: "Normal de S M", nivel: "Desarrolladores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST019", nombre: "López Hincapié Mig", doc: "1056131", edad: 13, gen: "M", inst: "Normal de S M", nivel: "Creadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST020", nombre: "Arcila Ramírez Mar", doc: "1056131", edad: 12, gen: "M", inst: "Ángeles - Villa", nivel: "Innovadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST021", nombre: "Arcila Ramírez Juan", doc: "1056131", edad: 12, gen: "M", inst: "Ángeles - Villa", nivel: "Innovadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST022", nombre: "Marulanda López E", doc: "1056138", edad: 8, gen: "M", inst: "Mariscal Sucre", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST023", nombre: "Mejía Garzón Valen", doc: "1056135", edad: 10, gen: "M", inst: "Redentoristas", nivel: "Ingenieros", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST024", nombre: "Molina Galvis Danie", doc: "11149574", edad: 11, gen: "M", inst: "Santo Doming", nivel: "Creadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST025", nombre: "Montaño Caicedo E", doc: "1056130", edad: 11, gen: "M", inst: "Santo Doming", nivel: "Creadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST026", nombre: "Montes Tapasco Sa", doc: "1055758", edad: 13, gen: "F", inst: "Instituto para l", nivel: "Innovadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST027", nombre: "Morales Mazo Gabr", doc: "1054885", edad: 12, gen: "M", inst: "Redentoristas", nivel: "Innovadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST028", nombre: "Muñoz Jiménez Fed", doc: "1054884", edad: 12, gen: "M", inst: "Malabar", nivel: "Innovadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST029", nombre: "Obando Bustamant", doc: "1054879", edad: 13, gen: "M", inst: "Col Rosario", nivel: "Innovadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST030", nombre: "Obando Castaño M", doc: "1056131", edad: 13, gen: "F", inst: "Col Rosario", nivel: "Ingenieros", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST031", nombre: "Ospina Escobar Da", doc: "1056138", edad: 8, gen: "M", inst: "Home Schooli", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST032", nombre: "Osorio González M", doc: "1054400", edad: 12, gen: "F", inst: "Normal de S M", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST033", nombre: "Patiño Escobar Jua", doc: "1109562", edad: 10, gen: "M", inst: "Redentoristas", nivel: "Innovadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST034", nombre: "Peña Peralta Samu", doc: "1055761", edad: 10, gen: "M", inst: "Ángeles - Villa", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST035", nombre: "Pérez Calderón Joa", doc: "1054882", edad: 13, gen: "M", inst: "Marco Fidel S", nivel: "Ingenieros", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST036", nombre: "Pineda Ibarguen Jo", doc: "1053842", edad: 14, gen: "M", inst: "Malabar", nivel: "Ingenieros", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST037", nombre: "Rodríguez García S", doc: "1055361", edad: 13, gen: "M", inst: "Instituto para l", nivel: "Ingenieros", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST038", nombre: "Salazar Zuluaga Jim", doc: "1056129", edad: 12, gen: "M", inst: "Santo Doming", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST039", nombre: "Salinas Yerik", doc: "1054884", edad: 13, gen: "M", inst: "Santo Doming", nivel: "Innovadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST040", nombre: "Santafé Dylan", doc: "1054881", edad: 13, gen: "M", inst: "Normal de S M", nivel: "Creadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST041", nombre: "Santander Parra Sa", doc: "1054881", edad: 13, gen: "M", inst: "Normal de S M", nivel: "Innovadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST042", nombre: "Valencia Duarte An", doc: "1056130", edad: 13, gen: "F", inst: "San Luis Gonz", nivel: "Ingenieros", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST043", nombre: "Vélez Orjuela María", doc: "1055575", edad: 13, gen: "F", inst: "Normal de S M", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST044", nombre: "Vergara Correa Jua", doc: "1053340", edad: 14, gen: "M", inst: "Malabar", nivel: "Ingenieros", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST045", nombre: "Marín Vargas Pedro", doc: "1054874", edad: 15, gen: "M", inst: "La Consolata", nivel: "Ingenieros", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST046", nombre: "Villa Botero Sara", doc: "1054883", edad: 13, gen: "F", inst: "Col Rosario", nivel: "Desarrolladores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST047", nombre: "Bolaños Galvis ILan", doc: "1034308", edad: 10, gen: "F", inst: "Santa Luisa de", nivel: "Desarrolladores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST048", nombre: "Arcila Franco Mateo", doc: "1054872", edad: 17, gen: "M", inst: "Universidad de", nivel: "Ingenieros", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST049", nombre: "Cárdenas Rodrígue", doc: "1029284", edad: 15, gen: "M", inst: "Gerardo Arias", nivel: "Ingenieros", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST050", nombre: "Mejía Giraldo Juan", doc: "1107862", edad: 15, gen: "M", inst: "Gerardo Arias", nivel: "Ingenieros", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST051", nombre: "Aristizábal Echever", doc: "1054400", edad: 15, gen: "M", inst: "La Consolata", nivel: "Ingenieros", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST052", nombre: "Diaz Castro Ian Alej", doc: "1206223", edad: 8, gen: "M", inst: "Los Andes Ch", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST053", nombre: "Sánchez Villero Edr", doc: "1056140", edad: 8, gen: "M", inst: "Col Rosario", nivel: "Innovadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST054", nombre: "Santa Avilán Emilio", doc: "1056133", edad: 10, gen: "M", inst: "Colegio de Cr", nivel: "Desarrolladores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST055", nombre: "Montes Hoyos Migu", doc: "1048753", edad: 15, gen: "M", inst: "La Consolata", nivel: "Ingenieros", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST056", nombre: "Bueno González Sa", doc: "1056143", edad: 8, gen: "F", inst: "La Consolata", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST057", nombre: "Cardona Gómez Ja", doc: "1053844", edad: 10, gen: "M", inst: "La Consolata", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST058", nombre: "López Ocampo Sam", doc: "1056134", edad: 10, gen: "M", inst: "La Consolata", nivel: "Innovadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST059", nombre: "Albarrán Castellano", doc: "1235243", edad: 13, gen: "F", inst: "Normal de S M", nivel: "Ingenieros", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST060", nombre: "Arboleda Herrera Ju", doc: "1054882", edad: 13, gen: "M", inst: "Normal de S M", nivel: "Innovadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST061", nombre: "Cañas Rincón Joaq", doc: "1056129", edad: 13, gen: "M", inst: "Normal de S M", nivel: "Ingenieros", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST062", nombre: "Duque Ospina Isab", doc: "1056129", edad: 13, gen: "F", inst: "Normal de S M", nivel: "Creadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST063", nombre: "Gallego Gaviria Isa", doc: "1054882", edad: 13, gen: "F", inst: "Normal de S M", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST064", nombre: "López Montoya Mig", doc: "1056129", edad: 13, gen: "M", inst: "Normal de S M", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST065", nombre: "Muñoz Alzate Thom", doc: "1054882", edad: 13, gen: "M", inst: "Normal de S M", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST066", nombre: "Orozco Sequiavizza", doc: "1056129", edad: 13, gen: "F", inst: "Normal de S M", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST067", nombre: "Ramos Muñoz Mar", doc: "1054882", edad: 13, gen: "F", inst: "Normal de S M", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST068", nombre: "Santander Parra Sa", doc: "1054881", edad: 13, gen: "M", inst: "Normal de S M", nivel: "Desarrolladores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST069", nombre: "Valencia González", doc: "1055759", edad: 13, gen: "F", inst: "Normal de S M", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST070", nombre: "Agudelo Montoya J", doc: "1056128", edad: 13, gen: "M", inst: "Normal Super", nivel: "Desarrolladores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST071", nombre: "Bedoya Caicedo Sa", doc: "1054880", edad: 13, gen: "M", inst: "Instituto Latino", nivel: "Creadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST072", nombre: "Cardona Echeverry", doc: "1054879", edad: 13, gen: "F", inst: "Normal Super", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST073", nombre: "Bedoya Valeria", doc: "1054879", edad: 13, gen: "F", inst: "Normal Super", nivel: "Innovadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST074", nombre: "Cortes Galvis Isabe", doc: "1056128", edad: 13, gen: "F", inst: "Normal Super", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST075", nombre: "Franco Ríos Luzian", doc: "1056128", edad: 13, gen: "F", inst: "Normal Super", nivel: "Ingenieros", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST076", nombre: "Gómez Salazar Ga", doc: "1055759", edad: 13, gen: "F", inst: "Normal Super", nivel: "Innovadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST077", nombre: "González Navarro G", doc: "1055758", edad: 13, gen: "M", inst: "Normal Super", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST078", nombre: "Idárraga Lozano Mi", doc: "1054879", edad: 13, gen: "F", inst: "Normal Super", nivel: "Innovadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST079", nombre: "Rendon Valencia M", doc: "1055759", edad: 13, gen: "M", inst: "Normal Super", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST080", nombre: "Restrepo Escobar L", doc: "1055759", edad: 13, gen: "F", inst: "Normal Super", nivel: "Innovadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST081", nombre: "Zapata Bedoya Vale", doc: "1054880", edad: 13, gen: "F", inst: "Normal Super", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST082", nombre: "Castellanos Loaiza", doc: "", edad: 7, gen: "M", inst: "NN", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST083", nombre: "Nuevo Estudiante", doc: "", edad: 15, gen: "M", inst: "NN", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST084", nombre: "Nuevo Estudiante", doc: "", edad: 15, gen: "M", inst: "NN", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST085", nombre: "Nuevo Estudiante", doc: "", edad: 15, gen: "M", inst: "NN", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST086", nombre: "Nuevo Estudiante", doc: "", edad: 15, gen: "M", inst: "NN", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST087", nombre: "Nuevo Estudiante", doc: "", edad: 15, gen: "M", inst: "NN", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST088", nombre: "Nuevo Estudiante", doc: "", edad: 15, gen: "M", inst: "NN", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST089", nombre: "Nuevo Estudiante", doc: "", edad: 15, gen: "M", inst: "NN", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST090", nombre: "Nuevo Estudiante", doc: "", edad: 15, gen: "M", inst: "NN", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
+      { id: "EST091", nombre: "Nuevo Estudiante", doc: "", edad: 15, gen: "M", inst: "NN", nivel: "Exploradores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 }
     ];
 
     const NIVELES = ["Exploradores", "Creadores", "Innovadores", "Desarrolladores", "Ingenieros"];
     const DOCENTES_INICIALES = ["Carlos Ramirez", "Ana Martinez", "Laura Restrepo"];
+    const INSTITUCIONES_INICIALES = [...new Set(DATOS_INICIALES.map(e => e.inst).filter(Boolean))];
     let docentes = ["Carlos Ramirez", "Ana Martinez", "Laura Restrepo"];
-    let instituciones = ["Colegio A", "Colegio B", "Colegio C"];
+    let instituciones = [...INSTITUCIONES_INICIALES];
 
     const COMPETENCIAS_INICIALES = [
       { cod: "CMP01", nombre: "Pensamiento Computacional", desc: "Descomposición, reconocimiento de patrones y algoritmos para resolución de problemas.", puntaje: 86, nivel: "Avanzado" },
@@ -1095,7 +1164,7 @@
     let pestanaActiva = "tab-dashboard";
 
     function cargarEstado() {
-      const guardado = localStorage.getItem("stem_estudiantes_v2");
+      const guardado = localStorage.getItem("stem_estudiantes_v3");
       if (guardado) {
         try { estudiantes = JSON.parse(guardado); }
         catch (e) { estudiantes = JSON.parse(JSON.stringify(DATOS_INICIALES)); }
@@ -1103,12 +1172,12 @@
         estudiantes = JSON.parse(JSON.stringify(DATOS_INICIALES));
       }
 
-      const instGuardadas = localStorage.getItem("stem_instituciones_v2");
+      const instGuardadas = localStorage.getItem("stem_instituciones_v3");
       if (instGuardadas) {
         try { instituciones = JSON.parse(instGuardadas); }
-        catch (e) { instituciones = ["Colegio A", "Colegio B", "Colegio C"]; }
+        catch (e) { instituciones = [...INSTITUCIONES_INICIALES]; }
       } else {
-        instituciones = ["Colegio A", "Colegio B", "Colegio C"];
+        instituciones = [...INSTITUCIONES_INICIALES];
       }
 
       // Cargar docentes guardados
@@ -1165,8 +1234,8 @@
     }
 
     function guardarCambios() {
-      localStorage.setItem("stem_estudiantes_v2", JSON.stringify(estudiantes));
-            localStorage.setItem("stem_instituciones_v2", JSON.stringify(instituciones));
+      localStorage.setItem("stem_estudiantes_v3", JSON.stringify(estudiantes));
+      localStorage.setItem("stem_instituciones_v3", JSON.stringify(instituciones));
       localStorage.setItem("stem_docentes_v2", JSON.stringify(docentes));
       localStorage.setItem("stem_competencias_v2", JSON.stringify(competencias));
       localStorage.setItem("stem_proyectos_v2", JSON.stringify(proyectos));
@@ -1177,14 +1246,14 @@
 
     function restablecerDatos() {
       if (confirm("¿Deseas restaurar la totalidad de estudiantes, competencias, proyectos y certificados a los valores originales?")) {
-        localStorage.removeItem("stem_estudiantes_v2");
-        localStorage.removeItem("stem_instituciones_v2");
+        localStorage.removeItem("stem_estudiantes_v3");
+        localStorage.removeItem("stem_instituciones_v3");
         localStorage.removeItem("stem_competencias_v2");
         localStorage.removeItem("stem_proyectos_v2");
         localStorage.removeItem("stem_cert_plantilla_v2");
-                localStorage.removeItem("stem_docentes_v2");
+        localStorage.removeItem("stem_docentes_v2");
         docentes = ["Carlos Ramirez", "Ana Martinez", "Laura Restrepo"];
-        instituciones = ["Colegio A", "Colegio B", "Colegio C"];
+        instituciones = [...INSTITUCIONES_INICIALES];
         estudiantes = JSON.parse(JSON.stringify(DATOS_INICIALES));
         competencias = JSON.parse(JSON.stringify(COMPETENCIAS_INICIALES));
         proyectos = JSON.parse(JSON.stringify(PROYECTOS_INICIALES));
@@ -1220,7 +1289,7 @@
       }
 
       // Guardar automáticamente en memoria y refrescar todas las dependencias
-      localStorage.setItem("stem_estudiantes_v2", JSON.stringify(estudiantes));
+      localStorage.setItem("stem_estudiantes_v3", JSON.stringify(estudiantes));
       actualizarTodasLasPaginas();
     }
 
@@ -1232,7 +1301,7 @@
         doc: "10538" + String(Math.floor(10000 + Math.random() * 90000)),
         edad: 15,
         gen: "M",
-        inst: "Colegio A",
+        inst: "NN",
         nivel: "Exploradores",
         docente: "Carlos Ramirez",
         cohorte: "2026-1",
@@ -1362,7 +1431,7 @@
           }
         });
         localStorage.setItem("stem_docentes_v2", JSON.stringify(docentes));
-        localStorage.setItem("stem_estudiantes_v2", JSON.stringify(estudiantes));
+        localStorage.setItem("stem_estudiantes_v3", JSON.stringify(estudiantes));
         renderListaDocentesModal();
         actualizarTodasLasPaginas();
         mostrarToast(`🗑️ Docente "${nombre}" eliminado.`);
@@ -1376,7 +1445,7 @@
       const nombreLimpio = nombre.trim();
       if (!instituciones.includes(nombreLimpio)) {
         instituciones.push(nombreLimpio);
-        localStorage.setItem("stem_instituciones_v2", JSON.stringify(instituciones));
+        localStorage.setItem("stem_instituciones_v3", JSON.stringify(instituciones));
         mostrarToast(`🏛️ Institución "${nombreLimpio}" agregada exitosamente.`);
         actualizarTodasLasPaginas();
       } else {
@@ -1389,7 +1458,7 @@
       const valLimpio = valor.trim();
       if (valLimpio && !instituciones.includes(valLimpio)) {
         instituciones.push(valLimpio);
-        localStorage.setItem("stem_instituciones_v2", JSON.stringify(instituciones));
+        localStorage.setItem("stem_instituciones_v3", JSON.stringify(instituciones));
       }
       actualizarCampo(idx, 'inst', valLimpio);
     }
@@ -1682,8 +1751,8 @@
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><strong>${e.id}</strong></td>
-          <td><input type="text" class="input-edit" value="${e.nombre}" onchange="actualizarCampo(${idx}, 'nombre', this.value)"></td>
-          <td><input type="text" class="input-edit" value="${e.doc}" onchange="actualizarCampo(${idx}, 'doc', this.value)"></td>
+          <td><input type="text" class="input-edit" style="min-width:175px;" value="${e.nombre}" onchange="actualizarCampo(${idx}, 'nombre', this.value)"></td>
+          <td><input type="text" class="input-edit" style="min-width:105px;" value="${e.doc}" onchange="actualizarCampo(${idx}, 'doc', this.value)"></td>
           <td><input type="number" class="input-edit input-num" value="${e.edad}" onchange="actualizarCampo(${idx}, 'edad', this.value)"></td>
           <td>
             <select class="select-edit" onchange="actualizarCampo(${idx}, 'gen', this.value)">
@@ -1692,7 +1761,7 @@
             </select>
           </td>
           <td>
-            <input type="text" list="dlInstituciones" class="input-edit" value="${e.inst}" placeholder="Escribe o selecciona..." onchange="cambiarInstitucionEstudiante(${idx}, this.value)">
+            <input type="text" list="dlInstituciones" class="input-edit" style="min-width:150px;" value="${e.inst}" placeholder="Escribe o selecciona..." onchange="cambiarInstitucionEstudiante(${idx}, this.value)">
           </td>
           <td>
             <select class="select-edit" onchange="actualizarCampo(${idx}, 'nivel', this.value)">
@@ -1700,7 +1769,7 @@
             </select>
           </td>
           <td>
-            <input type="text" list="dlDocentes" class="input-edit" value="${e.docente}" placeholder="Escribe o selecciona docente..." onchange="cambiarDocenteEstudiante(${idx}, this.value)">
+            <input type="text" list="dlDocentes" class="input-edit" style="min-width:135px;" value="${e.docente}" placeholder="Escribe o selecciona docente..." onchange="cambiarDocenteEstudiante(${idx}, this.value)">
           </td>
           <td>
             <select class="select-edit" onchange="actualizarCampo(${idx}, 'est', this.value)">
