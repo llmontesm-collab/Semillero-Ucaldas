@@ -1022,6 +1022,82 @@
   </footer>
 
   <script>
+    // ============================================================
+    // CONEXIÓN A SUPABASE  (reemplaza el uso directo de localStorage)
+    // Pega aquí la URL y la clave "anon public" de tu proyecto:
+    // Supabase → Project Settings → API
+    // ============================================================
+    const SUPABASE_URL = "https://TU-PROYECTO.supabase.co";
+    const SUPABASE_ANON_KEY = "TU_CLAVE_ANON_PUBLIC";
+    const SUPABASE_TABLA = "stem_data";
+
+    const store = {
+      cache: {},
+      remoto: false,
+      timers: {},
+      _cfg() { return !SUPABASE_URL.includes("TU-PROYECTO") && !SUPABASE_ANON_KEY.includes("TU_CLAVE"); },
+      _h() {
+        return { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY, "Content-Type": "application/json" };
+      },
+      getItem(k) { return Object.prototype.hasOwnProperty.call(this.cache, k) ? this.cache[k] : null; },
+      setItem(k, v) {
+        this.cache[k] = v;
+        try { window.localStorage.setItem(k, v); } catch (e) {}   // respaldo local
+        if (!this.remoto) return;
+        clearTimeout(this.timers[k]);                              // agrupa cambios mientras se escribe
+        this.timers[k] = setTimeout(() => this._subir(k, v), 500);
+      },
+      removeItem(k) {
+        delete this.cache[k];
+        try { window.localStorage.removeItem(k); } catch (e) {}
+        if (!this.remoto) return;
+        clearTimeout(this.timers[k]);
+        fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLA}?key=eq.${encodeURIComponent(k)}`, { method: "DELETE", headers: this._h() })
+          .then(r => { if (!r.ok) throw new Error(r.status); })
+          .catch(() => this._aviso("⚠️ No se pudo borrar en Supabase."));
+      },
+      async _subir(k, v) {
+        try {
+          const r = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLA}?on_conflict=key`, {
+            method: "POST",
+            headers: { ...this._h(), "Prefer": "resolution=merge-duplicates,return=minimal" },
+            body: JSON.stringify([{ key: k, value: JSON.parse(v), updated_at: new Date().toISOString() }])
+          });
+          if (!r.ok) throw new Error(r.status + " " + (await r.text()));
+        } catch (e) {
+          console.error("Supabase:", e);
+          this._aviso("⚠️ No se pudo guardar en Supabase. Los cambios quedan solo en este navegador.");
+        }
+      },
+      async cargar() {
+        // 1) respaldo local (por si no hay conexión)
+        const local = {};
+        try { for (let i = 0; i < window.localStorage.length; i++) { const k = window.localStorage.key(i); if (k.startsWith("stem_")) local[k] = window.localStorage.getItem(k); } } catch (e) {}
+        this.cache = { ...local };
+        if (!this._cfg()) { this._aviso("⚠️ Supabase sin configurar: los datos se guardan solo en este navegador."); return; }
+        try {
+          const r = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLA}?select=key,value`, { headers: this._h() });
+          if (!r.ok) throw new Error(r.status + " " + (await r.text()));
+          const filas = await r.json();
+          const remotas = {};
+          filas.forEach(f => { remotas[f.key] = JSON.stringify(f.value); });
+          this.cache = { ...remotas };
+          this.remoto = true;
+          // 2) migración: lo que exista en este navegador y no esté en Supabase se sube una sola vez
+          for (const k of Object.keys(local)) {
+            if (!(k in remotas)) { this.cache[k] = local[k]; await this._subir(k, local[k]); }
+          }
+        } catch (e) {
+          console.error("Supabase:", e);
+          this.remoto = false;
+          this._aviso("⚠️ Sin conexión con Supabase: se muestran los datos locales.");
+        }
+      },
+      _aviso(msg) { setTimeout(() => { try { mostrarToast(msg); } catch (e) { console.warn(msg); } }, 300); }
+    };
+  </script>
+
+  <script>
     // ESTADO CENTRAL DE LA APLICACIÓN
     const DATOS_INICIALES = [
       { id: "EST001", nombre: "Acosta Gallego Sal", doc: "1056130", edad: 10, gen: "F", inst: "Santo Doming", nivel: "Creadores", docente: "Carlos Ramirez", cohorte: "2026-1", est: "Activo", diag: 80, reto1: 80, parcial: 80, proy: 80, sust: 80, asis: 90 },
@@ -1164,7 +1240,7 @@
     let pestanaActiva = "tab-dashboard";
 
     function cargarEstado() {
-      const guardado = localStorage.getItem("stem_estudiantes_v3");
+      const guardado = store.getItem("stem_estudiantes_v3");
       if (guardado) {
         try { estudiantes = JSON.parse(guardado); }
         catch (e) { estudiantes = JSON.parse(JSON.stringify(DATOS_INICIALES)); }
@@ -1172,7 +1248,7 @@
         estudiantes = JSON.parse(JSON.stringify(DATOS_INICIALES));
       }
 
-      const instGuardadas = localStorage.getItem("stem_instituciones_v3");
+      const instGuardadas = store.getItem("stem_instituciones_v3");
       if (instGuardadas) {
         try { instituciones = JSON.parse(instGuardadas); }
         catch (e) { instituciones = [...INSTITUCIONES_INICIALES]; }
@@ -1181,7 +1257,7 @@
       }
 
       // Cargar docentes guardados
-      const docGuardados = localStorage.getItem("stem_docentes_v2");
+      const docGuardados = store.getItem("stem_docentes_v2");
       if (docGuardados) {
         try { docentes = JSON.parse(docGuardados); }
         catch (e) { docentes = ["Carlos Ramirez", "Ana Martinez", "Laura Restrepo"]; }
@@ -1197,7 +1273,7 @@
       });
 
       // Cargar competencias guardadas
-      const compGuardadas = localStorage.getItem("stem_competencias_v2");
+      const compGuardadas = store.getItem("stem_competencias_v2");
       if (compGuardadas) {
         try { competencias = JSON.parse(compGuardadas); }
         catch (e) { competencias = JSON.parse(JSON.stringify(COMPETENCIAS_INICIALES)); }
@@ -1206,7 +1282,7 @@
       }
 
       // Cargar proyectos guardados
-      const proyGuardados = localStorage.getItem("stem_proyectos_v2");
+      const proyGuardados = store.getItem("stem_proyectos_v2");
       if (proyGuardados) {
         try { proyectos = JSON.parse(proyGuardados); }
         catch (e) { proyectos = JSON.parse(JSON.stringify(PROYECTOS_INICIALES)); }
@@ -1215,7 +1291,7 @@
       }
 
       // Cargar plantilla de certificados
-      const certGuardado = localStorage.getItem("stem_cert_plantilla_v2");
+      const certGuardado = store.getItem("stem_cert_plantilla_v2");
       if (certGuardado) {
         try { certPlantilla = JSON.parse(certGuardado); }
         catch (e) { certPlantilla = JSON.parse(JSON.stringify(CERT_PLANTILLA_INICIAL)); }
@@ -1234,24 +1310,24 @@
     }
 
     function guardarCambios() {
-      localStorage.setItem("stem_estudiantes_v3", JSON.stringify(estudiantes));
-      localStorage.setItem("stem_instituciones_v3", JSON.stringify(instituciones));
-      localStorage.setItem("stem_docentes_v2", JSON.stringify(docentes));
-      localStorage.setItem("stem_competencias_v2", JSON.stringify(competencias));
-      localStorage.setItem("stem_proyectos_v2", JSON.stringify(proyectos));
-      localStorage.setItem("stem_cert_plantilla_v2", JSON.stringify(certPlantilla));
+      store.setItem("stem_estudiantes_v3", JSON.stringify(estudiantes));
+      store.setItem("stem_instituciones_v3", JSON.stringify(instituciones));
+      store.setItem("stem_docentes_v2", JSON.stringify(docentes));
+      store.setItem("stem_competencias_v2", JSON.stringify(competencias));
+      store.setItem("stem_proyectos_v2", JSON.stringify(proyectos));
+      store.setItem("stem_cert_plantilla_v2", JSON.stringify(certPlantilla));
       mostrarToast("💾 Todos los datos y plantillas se han guardado con éxito.");
       actualizarTodasLasPaginas();
     }
 
     function restablecerDatos() {
       if (confirm("¿Deseas restaurar la totalidad de estudiantes, competencias, proyectos y certificados a los valores originales?")) {
-        localStorage.removeItem("stem_estudiantes_v3");
-        localStorage.removeItem("stem_instituciones_v3");
-        localStorage.removeItem("stem_competencias_v2");
-        localStorage.removeItem("stem_proyectos_v2");
-        localStorage.removeItem("stem_cert_plantilla_v2");
-        localStorage.removeItem("stem_docentes_v2");
+        store.removeItem("stem_estudiantes_v3");
+        store.removeItem("stem_instituciones_v3");
+        store.removeItem("stem_competencias_v2");
+        store.removeItem("stem_proyectos_v2");
+        store.removeItem("stem_cert_plantilla_v2");
+        store.removeItem("stem_docentes_v2");
         docentes = ["Carlos Ramirez", "Ana Martinez", "Laura Restrepo"];
         instituciones = [...INSTITUCIONES_INICIALES];
         estudiantes = JSON.parse(JSON.stringify(DATOS_INICIALES));
@@ -1289,7 +1365,7 @@
       }
 
       // Guardar automáticamente en memoria y refrescar todas las dependencias
-      localStorage.setItem("stem_estudiantes_v3", JSON.stringify(estudiantes));
+      store.setItem("stem_estudiantes_v3", JSON.stringify(estudiantes));
       actualizarTodasLasPaginas();
     }
 
@@ -1332,7 +1408,7 @@
       const nombreLimpio = nombre.trim();
       if (!docentes.includes(nombreLimpio)) {
         docentes.push(nombreLimpio);
-        localStorage.setItem("stem_docentes_v2", JSON.stringify(docentes));
+        store.setItem("stem_docentes_v2", JSON.stringify(docentes));
         mostrarToast(`👨‍🏫 Docente "${nombreLimpio}" agregado exitosamente.`);
         actualizarTodasLasPaginas();
       } else {
@@ -1345,7 +1421,7 @@
       const valLimpio = valor.trim();
       if (valLimpio && !docentes.includes(valLimpio)) {
         docentes.push(valLimpio);
-        localStorage.setItem("stem_docentes_v2", JSON.stringify(docentes));
+        store.setItem("stem_docentes_v2", JSON.stringify(docentes));
       }
       actualizarCampo(idx, 'docente', valLimpio);
     }
@@ -1406,7 +1482,7 @@
       const nombre = input.value.trim();
       if (!docentes.includes(nombre)) {
         docentes.push(nombre);
-        localStorage.setItem("stem_docentes_v2", JSON.stringify(docentes));
+        store.setItem("stem_docentes_v2", JSON.stringify(docentes));
         input.value = "";
         renderListaDocentesModal();
         actualizarTodasLasPaginas();
@@ -1430,8 +1506,8 @@
             e.docente = docentes.length > 0 ? docentes[0] : "Por Asignar";
           }
         });
-        localStorage.setItem("stem_docentes_v2", JSON.stringify(docentes));
-        localStorage.setItem("stem_estudiantes_v3", JSON.stringify(estudiantes));
+        store.setItem("stem_docentes_v2", JSON.stringify(docentes));
+        store.setItem("stem_estudiantes_v3", JSON.stringify(estudiantes));
         renderListaDocentesModal();
         actualizarTodasLasPaginas();
         mostrarToast(`🗑️ Docente "${nombre}" eliminado.`);
@@ -1445,7 +1521,7 @@
       const nombreLimpio = nombre.trim();
       if (!instituciones.includes(nombreLimpio)) {
         instituciones.push(nombreLimpio);
-        localStorage.setItem("stem_instituciones_v3", JSON.stringify(instituciones));
+        store.setItem("stem_instituciones_v3", JSON.stringify(instituciones));
         mostrarToast(`🏛️ Institución "${nombreLimpio}" agregada exitosamente.`);
         actualizarTodasLasPaginas();
       } else {
@@ -1458,7 +1534,7 @@
       const valLimpio = valor.trim();
       if (valLimpio && !instituciones.includes(valLimpio)) {
         instituciones.push(valLimpio);
-        localStorage.setItem("stem_instituciones_v3", JSON.stringify(instituciones));
+        store.setItem("stem_instituciones_v3", JSON.stringify(instituciones));
       }
       actualizarCampo(idx, 'inst', valLimpio);
     }
@@ -1855,7 +1931,7 @@
       } else {
         competencias[idx][campo] = valor;
       }
-      localStorage.setItem("stem_competencias_v2", JSON.stringify(competencias));
+      store.setItem("stem_competencias_v2", JSON.stringify(competencias));
       renderDashboard();
     }
 
@@ -1881,7 +1957,7 @@
     }
 
     function guardarCompetencias() {
-      localStorage.setItem("stem_competencias_v2", JSON.stringify(competencias));
+      store.setItem("stem_competencias_v2", JSON.stringify(competencias));
       mostrarToast("💾 Competencias guardadas con éxito.");
       actualizarTodasLasPaginas();
     }
@@ -1931,7 +2007,7 @@
 
     function actualizarProyecto(idx, campo, valor) {
       proyectos[idx][campo] = valor;
-      localStorage.setItem("stem_proyectos_v2", JSON.stringify(proyectos));
+      store.setItem("stem_proyectos_v2", JSON.stringify(proyectos));
       renderDashboard();
     }
 
@@ -1958,7 +2034,7 @@
     }
 
     function guardarProyectos() {
-      localStorage.setItem("stem_proyectos_v2", JSON.stringify(proyectos));
+      store.setItem("stem_proyectos_v2", JSON.stringify(proyectos));
       mostrarToast("💾 Proyectos STEM guardados con éxito.");
       actualizarTodasLasPaginas();
     }
@@ -2151,14 +2227,14 @@
       certPlantilla.autoridadNom = document.getElementById("certAutoridad").innerText;
       certPlantilla.autoridadCargo = document.getElementById("certAutoridadCargo").innerText;
 
-      localStorage.setItem("stem_cert_plantilla_v2", JSON.stringify(certPlantilla));
+      store.setItem("stem_cert_plantilla_v2", JSON.stringify(certPlantilla));
       mostrarToast("💾 Plantilla y textos del certificado guardados con éxito.");
     }
 
     function restaurarPlantillaCertificado() {
       if (confirm("¿Restaurar los textos oficiales y encabezados predeterminados del certificado?")) {
         certPlantilla = JSON.parse(JSON.stringify(CERT_PLANTILLA_INICIAL));
-        localStorage.setItem("stem_cert_plantilla_v2", JSON.stringify(certPlantilla));
+        store.setItem("stem_cert_plantilla_v2", JSON.stringify(certPlantilla));
         aplicarPlantillaEnCertificado();
         if (document.getElementById("panelEditCert").style.display === "block") {
           cargarPanelDesdePlantilla();
@@ -2255,7 +2331,8 @@
     }
 
     // INICIALIZACIÓN
-    window.onload = function() {
+    window.onload = async function() {
+      await store.cargar();
       cargarEstado();
     };
   </script>
