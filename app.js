@@ -72,7 +72,8 @@
         try { window.localStorage.setItem(k, v); } catch (e) {}   // respaldo local
         if (!this.remoto) return;
         clearTimeout(this.timers[k]);                              // agrupa cambios mientras se escribe
-        this.timers[k] = setTimeout(() => this._subir(k, v), 500);
+        this.pend.add(k);
+        this.timers[k] = setTimeout(() => this._subir(k, v).finally(() => this.pend.delete(k)), 500);
       },
       removeItem(k) {
         if (!this.puedeEditar()) { this._aviso("🔒 Inicia sesión para guardar cambios."); return; }
@@ -85,17 +86,39 @@
           .then(r => { if (!r.ok) throw new Error(r.status); })
           .catch(() => this._aviso("⚠️ No se pudo borrar en Supabase."));
       },
+      versiones: {}, base: {}, pend: new Set(), fusionado: false,
       async _subir(k, v) {
+        const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLA}`;
+        const kq = encodeURIComponent(k);
         try {
-          await this._tokenVigente();
-          if (!this.sesion) throw new Error("sin sesión");
-          const r = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLA}?on_conflict=key`, {
-            method: "POST",
-            headers: { ...this._h(), "Prefer": "resolution=merge-duplicates,return=minimal" },
-            body: JSON.stringify([{ key: k, value: JSON.parse(v), updated_at: new Date().toISOString() }])
-          });
-          if (r.status === 401 || r.status === 403) { this._borrarSesion(); this.actualizarUI(); this._aviso("🔒 Tu sesión expiró o no tienes permiso. Inicia sesión de nuevo."); return; }
-          if (!r.ok) throw new Error(r.status + " " + (await r.text()));
+          for (let intento = 0; intento < 4; intento++) {
+            await this._tokenVigente();
+            if (!this.sesion) throw new Error("sin sesión");
+            const g = await fetch(`${url}?key=eq.${kq}&select=value,updated_at`, { headers: this._h() });
+            if (!g.ok) throw new Error(g.status);
+            const fila = (await g.json())[0];
+            const ahora = new Date().toISOString();
+            let r;
+            if (!fila) {
+              r = await fetch(url, { method: "POST", headers: { ...this._h(), "Prefer": "return=representation" }, body: JSON.stringify([{ key: k, value: JSON.parse(v), updated_at: ahora }]) });
+              if (r.status === 409) continue;
+            } else {
+              if (this.versiones[k] !== fila.updated_at) {   // otro editor guardó antes: se combinan los cambios
+                v = JSON.stringify(fusionar(JSON.parse(this.base[k] || "null"), JSON.parse(v), fila.value));
+                this.cache[k] = v; this.versiones[k] = fila.updated_at; this.base[k] = JSON.stringify(fila.value);
+                this.fusionado = true;
+              }
+              r = await fetch(`${url}?key=eq.${kq}&updated_at=eq.${encodeURIComponent(fila.updated_at)}`, { method: "PATCH", headers: { ...this._h(), "Prefer": "return=representation" }, body: JSON.stringify({ value: JSON.parse(v), updated_at: ahora }) });
+            }
+            if (r.status === 401 || r.status === 403) { this._borrarSesion(); this.actualizarUI(); this._aviso("🔒 Tu sesión expiró o no tienes permiso. Inicia sesión de nuevo."); return; }
+            if (!r.ok) throw new Error(r.status + " " + (await r.text()));
+            const filas = await r.json();
+            if (!filas.length) continue;                     // alguien se adelantó: reintentar combinando
+            this.versiones[k] = filas[0].updated_at; this.base[k] = v;
+            if (this.fusionado) { this.fusionado = false; this._aviso("🔄 Se combinaron tus cambios con los de otro editor."); try { cargarEstado(); } catch (e) {} }
+            return;
+          }
+          throw new Error("conflicto persistente");
         } catch (e) {
           console.error("Supabase:", e);
           this._aviso("⚠️ No se pudo guardar en Supabase. Revisa tu conexión.");
@@ -110,11 +133,11 @@
         this.cache = { ...local };
         if (!this._cfg()) { this._aviso("⚠️ Supabase sin configurar: los datos se guardan solo en este navegador."); return; }
         try {
-          const r = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLA}?select=key,value`, { headers: this._h() });
+          const r = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLA}?select=key,value,updated_at`, { headers: this._h() });
           if (!r.ok) throw new Error(r.status + " " + (await r.text()));
           const filas = await r.json();
           const remotas = {};
-          filas.forEach(f => { remotas[f.key] = JSON.stringify(f.value); });
+          filas.forEach(f => { remotas[f.key] = JSON.stringify(f.value); this.versiones[f.key] = f.updated_at; this.base[f.key] = remotas[f.key]; });
           this.cache = { ...remotas };
           this.remoto = true;
           // migración: solo un editor con sesión sube lo que exista en este navegador y falte en Supabase
@@ -322,6 +345,7 @@
     let pestanaActiva = "tab-dashboard";
 
     function cargarEstado() {
+      cargarSesiones();
       const guardado = store.getItem("stem_estudiantes_v3");
       if (guardado) {
         try { estudiantes = JSON.parse(guardado); }
@@ -398,6 +422,7 @@
       store.setItem("stem_competencias_v2", JSON.stringify(competencias));
       store.setItem("stem_proyectos_v2", JSON.stringify(proyectos));
       store.setItem("stem_cert_plantilla_v2", JSON.stringify(certPlantilla));
+      store.setItem("stem_sesiones_v1", JSON.stringify(sesiones));
       mostrarToast("💾 Todos los datos y plantillas se han guardado con éxito.");
       actualizarTodasLasPaginas();
     }
@@ -412,6 +437,7 @@
         store.removeItem("stem_proyectos_v2");
         store.removeItem("stem_cert_plantilla_v2");
         store.removeItem("stem_docentes_v2");
+        store.removeItem("stem_sesiones_v1"); sesiones = [];
         docentes = ["Carlos Ramirez", "Ana Martinez", "Laura Restrepo"];
         instituciones = [...INSTITUCIONES_INICIALES];
         estudiantes = JSON.parse(JSON.stringify(DATOS_INICIALES));
@@ -1440,7 +1466,7 @@
 
     // ===== RESPALDO =====
     function descargarRespaldo(silencioso) {
-      const datos = { version: 1, fecha: new Date().toISOString(), estudiantes, instituciones, docentes, competencias, proyectos, certPlantilla };
+      const datos = { version: 1, fecha: new Date().toISOString(), estudiantes, instituciones, docentes, competencias, proyectos, certPlantilla, sesiones };
       const blob = new Blob([JSON.stringify(datos, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -1459,7 +1485,7 @@
           if (!Array.isArray(d.estudiantes)) throw new Error("formato");
           if (!confirm("Se reemplazarán TODOS los datos actuales por los del respaldo (" + d.estudiantes.length + " estudiantes). ¿Continuar?")) return;
           estudiantes = d.estudiantes; instituciones = d.instituciones || instituciones; docentes = d.docentes || docentes;
-          competencias = d.competencias || competencias; proyectos = d.proyectos || proyectos; certPlantilla = d.certPlantilla || certPlantilla;
+          competencias = d.competencias || competencias; proyectos = d.proyectos || proyectos; certPlantilla = d.certPlantilla || certPlantilla; sesiones = d.sesiones || sesiones;
           guardarCambios();
         } catch (e) { mostrarToast("⚠️ El archivo no es un respaldo válido."); }
       };
@@ -1507,6 +1533,92 @@
       };
       r.readAsArrayBuffer(f);
     }
+
+    // Combina cambios de dos editores (tres vías: versión base, la mía y la remota)
+    function fusionar(base, local, remoto) {
+      const idDe = x => (x && typeof x === "object") ? (x.id ?? x.cod ?? x.codigo ?? JSON.stringify(x)) : x;
+      if (Array.isArray(local) && Array.isArray(remoto)) {
+        const b = new Map((Array.isArray(base) ? base : []).map(x => [idDe(x), JSON.stringify(x)]));
+        const l = new Map(local.map(x => [idDe(x), x]));
+        const res = remoto.filter(x => !(b.has(idDe(x)) && !l.has(idDe(x))));   // respeta lo que yo borré
+        const pos = new Map(res.map((x, i) => [idDe(x), i]));
+        l.forEach((x, id) => {
+          if (!b.has(id) || b.get(id) !== JSON.stringify(x)) { if (pos.has(id)) res[pos.get(id)] = x; else res.push(x); }
+        });
+        return res;
+      }
+      if (local && remoto && typeof local === "object" && typeof remoto === "object") {
+        const res = { ...remoto }, b = base || {};
+        Object.keys(local).forEach(k => { if (JSON.stringify(local[k]) !== JSON.stringify(b[k])) res[k] = local[k]; });
+        return res;
+      }
+      return local;
+    }
+
+    // ===== ASISTENCIA POR SESIÓN =====
+    let sesiones = [];
+    function cargarSesiones() { try { sesiones = JSON.parse(store.getItem("stem_sesiones_v1") || "[]"); } catch (e) { sesiones = []; } }
+    function recalcularAsistencia() {
+      estudiantes.forEach(e => {
+        const ses = sesiones.filter(s => s.nivel === e.nivel);
+        if (ses.length) e.asis = Math.round(1000 * (ses.length - ses.filter(s => s.ausentes.includes(e.id)).length) / ses.length) / 10;
+      });
+    }
+    function abrirAsistencia() {
+      if (!store.puedeEditar()) { mostrarToast("🔒 Inicia sesión para registrar asistencia."); return; }
+      document.getElementById("asFecha").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("asNivel").innerHTML = [...new Set(estudiantes.map(e => e.nivel))].map(n => `<option>${n}</option>`).join("");
+      document.getElementById("asOverlay").style.display = "flex";
+      dibujarAsistencia();
+    }
+    function cerrarAsistencia() { document.getElementById("asOverlay").style.display = "none"; }
+    function dibujarAsistencia() {
+      const f = document.getElementById("asFecha").value, n = document.getElementById("asNivel").value;
+      const ses = sesiones.find(s => s.fecha === f && s.nivel === n);
+      document.getElementById("asResumen").textContent = sesiones.filter(s => s.nivel === n).length + " sesión(es) registradas en este nivel" + (ses ? " · esta fecha ya tiene registro (se reemplazará)" : "");
+      document.getElementById("asLista").innerHTML = estudiantes.filter(e => e.nivel === n).map(e =>
+        `<label style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #e2e8f0;font-size:14px;"><input type="checkbox" data-id="${e.id}" ${ses && ses.ausentes.includes(e.id) ? "" : "checked"} style="width:20px;height:20px;"> ${e.nombre}</label>`).join("") || "<em>No hay estudiantes en este nivel.</em>";
+    }
+    function guardarAsistencia() {
+      const fecha = document.getElementById("asFecha").value, nivel = document.getElementById("asNivel").value;
+      if (!fecha || !nivel) return;
+      const ausentes = [...document.querySelectorAll("#asLista input:not(:checked)")].map(i => i.dataset.id);
+      sesiones = sesiones.filter(s => !(s.fecha === fecha && s.nivel === nivel));
+      sesiones.push({ id: "S" + Date.now(), fecha, nivel, ausentes });
+      sesiones.sort((a, b) => a.fecha.localeCompare(b.fecha));
+      recalcularAsistencia();
+      cerrarAsistencia();
+      guardarCambios();
+    }
+
+    // ===== CERTIFICADOS MASIVOS POR NIVEL =====
+    function imprimirCertificadosNivel() {
+      const nivel = document.getElementById("selCertNivel").value;
+      const lista = estudiantes.filter(e => e.nivel === nivel && calcEstado(calcProm(e)) === "OK");
+      if (!lista.length) { mostrarToast("No hay estudiantes aprobados en el nivel " + nivel + "."); return; }
+      const sel = document.getElementById("selectCertEst"), previo = sel.value;
+      const cont = document.getElementById("certMasivo"); cont.innerHTML = "";
+      lista.forEach(e => {
+        sel.value = e.id; actualizarVistaCertificado();
+        const c = document.getElementById("certPreview").cloneNode(true);
+        c.removeAttribute("id");
+        c.querySelectorAll("[id]").forEach(x => x.removeAttribute("id"));
+        c.querySelectorAll("[contenteditable]").forEach(x => x.removeAttribute("contenteditable"));
+        cont.appendChild(c);
+      });
+      sel.value = previo; actualizarVistaCertificado();
+      document.body.classList.add("imprimir-masivo");
+      window.onafterprint = () => { document.body.classList.remove("imprimir-masivo"); cont.innerHTML = ""; window.onafterprint = null; };
+      window.print();
+    }
+
+    // Actualización automática: los datos se refrescan solos cada 45 s si no estás escribiendo
+    setInterval(async () => {
+      const a = document.activeElement;
+      if (store.pend.size || !store.remoto || (a && (/INPUT|SELECT|TEXTAREA/.test(a.tagName) || a.isContentEditable))) return;
+      if (document.querySelector("#asOverlay[style*='flex'], #loginOverlay[style*='flex']")) return;
+      await store.cargar(); cargarEstado(); store.actualizarUI();
+    }, 45000);
 
     // INICIALIZACIÓN
     window.onload = async function() {
