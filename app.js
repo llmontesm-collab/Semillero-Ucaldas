@@ -505,6 +505,7 @@
 
     function eliminarEstudiante(idx) {
       if (confirm(`¿Eliminar a ${estudiantes[idx].nombre}?`)) {
+        borrarFoto(estudiantes[idx].fotoPath);
         estudiantes.splice(idx, 1);
         guardarCambios();
         mostrarToast("🗑️ Estudiante eliminado.");
@@ -937,7 +938,7 @@
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><strong>${e.id}</strong></td>
-          <td><input type="text" class="input-edit" style="min-width:175px;" value="${e.nombre}" onchange="actualizarCampo(${idx}, 'nombre', this.value)"></td>
+          <td><div style="display:flex;align-items:center;gap:6px;">${fotoHtml(e, idx)}<input type="text" class="input-edit" style="min-width:175px;" value="${e.nombre}" onchange="actualizarCampo(${idx}, 'nombre', this.value)"></div></td>
           <td><input type="text" class="input-edit" style="min-width:105px;" value="${docVista(e.doc)}" onchange="actualizarCampo(${idx}, 'doc', this.value)"></td>
           <td><input type="number" class="input-edit input-num" value="${e.edad}" onchange="actualizarCampo(${idx}, 'edad', this.value)"></td>
           <td>
@@ -1616,9 +1617,86 @@
     setInterval(async () => {
       const a = document.activeElement;
       if (store.pend.size || !store.remoto || (a && (/INPUT|SELECT|TEXTAREA/.test(a.tagName) || a.isContentEditable))) return;
-      if (document.querySelector("#asOverlay[style*='flex'], #loginOverlay[style*='flex']")) return;
+      if (document.querySelector("#asOverlay[style*='flex'], #hiOverlay[style*='flex'], #loginOverlay[style*='flex']")) return;
       await store.cargar(); cargarEstado(); store.actualizarUI();
     }, 45000);
+
+    // ===== FOTOS DE ESTUDIANTES (Supabase Storage, bucket "fotos") =====
+    // Las fotos solo se muestran a editores con sesión (son datos de menores).
+    function fotoHtml(e, idx) {
+      if (!store.puedeEditar()) return "";
+      const vista = e.foto
+        ? `<img src="${e.foto}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;display:block;">`
+        : `<span style="width:34px;height:34px;border-radius:50%;background:#e2e8f0;display:flex;align-items:center;justify-content:center;">📷</span>`;
+      return `<label title="Subir o cambiar foto" style="cursor:pointer;flex:none;">${vista}<input type="file" accept="image/*" style="display:none" onchange="subirFoto(${idx}, this)"></label>`;
+    }
+    function reducirImagen(file, max) {
+      return new Promise((ok, mal) => {
+        const img = new Image();
+        img.onload = () => {
+          const k = Math.min(1, max / Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          c.toBlob(b => b ? ok(b) : mal(new Error("blob")), "image/jpeg", 0.8);
+        };
+        img.onerror = () => mal(new Error("imagen"));
+        img.src = URL.createObjectURL(file);
+      });
+    }
+    async function subirFoto(idx, inp) {
+      const f = inp.files[0]; inp.value = "";
+      if (!f || !store.puedeEditar()) return;
+      const e = estudiantes[idx];
+      try {
+        const blob = await reducirImagen(f, 320);
+        await store._tokenVigente();
+        const ruta = e.id + "-" + Math.random().toString(36).slice(2, 10) + ".jpg";
+        const r = await fetch(`${SUPABASE_URL}/storage/v1/object/fotos/${ruta}`, {
+          method: "POST", headers: { ...store._h(), "Content-Type": "image/jpeg", "x-upsert": "true" }, body: blob
+        });
+        if (!r.ok) throw new Error(r.status + " " + (await r.text()));
+        borrarFoto(e.fotoPath);
+        e.foto = `${SUPABASE_URL}/storage/v1/object/public/fotos/${ruta}`; e.fotoPath = ruta;
+        guardarCambios();
+      } catch (err) { console.error(err); mostrarToast("⚠️ No se pudo subir la foto. ¿Ya ejecutaste supabase_fotos.sql?"); }
+    }
+    function borrarFoto(ruta) {
+      if (!ruta || !store.puedeEditar()) return;
+      fetch(`${SUPABASE_URL}/storage/v1/object/fotos/${ruta}`, { method: "DELETE", headers: store._h() }).catch(() => {});
+    }
+
+    // ===== HISTORIAL DE CAMBIOS =====
+    const NOMBRES_DATOS = { stem_estudiantes_v3: "Estudiantes", stem_instituciones_v3: "Instituciones", stem_docentes_v2: "Docentes",
+      stem_competencias_v2: "Competencias", stem_proyectos_v2: "Proyectos", stem_cert_plantilla_v2: "Plantilla de certificado", stem_sesiones_v1: "Asistencia" };
+    async function abrirHistorial() {
+      if (!store.puedeEditar()) { mostrarToast("🔒 Inicia sesión para ver el historial."); return; }
+      document.getElementById("hiOverlay").style.display = "flex";
+      const cont = document.getElementById("hiLista");
+      cont.textContent = "Cargando…";
+      try {
+        await store._tokenVigente();
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/stem_historial?select=id,key,usuario,cambiado_en&order=cambiado_en.desc&limit=60`, { headers: store._h() });
+        if (!r.ok) throw new Error(r.status);
+        const filas = await r.json();
+        cont.innerHTML = filas.map(h => `<div style="display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #e2e8f0;font-size:13px;">
+          <div style="flex:1;"><strong>${NOMBRES_DATOS[h.key] || h.key}</strong><br><span style="color:#64748b;">${new Date(h.cambiado_en).toLocaleString("es-CO")} · ${h.usuario || "—"}</span></div>
+          <button class="btn-act btn-act-outline" onclick="restaurarVersion(${h.id})">↩️ Restaurar</button></div>`).join("") || "Aún no hay cambios registrados.";
+      } catch (e) { cont.textContent = "No se pudo cargar. ¿Ya ejecutaste supabase_historial.sql?"; }
+    }
+    function cerrarHistorial() { document.getElementById("hiOverlay").style.display = "none"; }
+    async function restaurarVersion(id) {
+      try {
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/stem_historial?id=eq.${id}&select=key,value`, { headers: store._h() });
+        const h = (await r.json())[0];
+        if (!h) throw new Error("no existe");
+        if (!confirm("¿Restaurar «" + (NOMBRES_DATOS[h.key] || h.key) + "» a esta versión? Reemplaza los datos actuales de ese apartado.")) return;
+        store.setItem(h.key, JSON.stringify(h.value));
+        cargarEstado();
+        cerrarHistorial();
+        mostrarToast("↩️ Versión restaurada.");
+      } catch (e) { mostrarToast("⚠️ No se pudo restaurar esa versión."); }
+    }
 
     // INICIALIZACIÓN
     window.onload = async function() {

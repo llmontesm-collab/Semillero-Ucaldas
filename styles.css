@@ -501,6 +501,7 @@
     body.solo-lectura table textarea,
     body.solo-lectura [contenteditable] { pointer-events: none; }
     body.solo-lectura .btn-act[onclick*="abrirAsistencia"],
+    body.solo-lectura .btn-act[onclick*="abrirHistorial"],
     body.solo-lectura .btn-act[onclick*="guardar"],
     body.solo-lectura .btn-act[onclick*="archivoImport"],
     body.solo-lectura .btn-act[onclick*="archivoRespaldo"],

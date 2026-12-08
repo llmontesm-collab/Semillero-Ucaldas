@@ -215,6 +215,7 @@
           </select>
           <button class="btn-act btn-act-outline" onclick="document.getElementById('archivoImport').click()">📤 Importar Excel/CSV</button>
           <button class="btn-act btn-act-primary" onclick="abrirAsistencia()">📅 Registrar asistencia</button>
+          <button class="btn-act btn-act-outline" onclick="abrirHistorial()">🕘 Historial</button>
           <button class="btn-act btn-act-outline" onclick="descargarRespaldo()">🗄️ Respaldo</button>
           <button class="btn-act btn-act-outline" onclick="document.getElementById('archivoRespaldo').click()">♻️ Restaurar respaldo</button>
           <input type="file" id="archivoImport" accept=".xlsx,.xls,.csv" style="display:none" onchange="importarEstudiantes(this)">
@@ -542,6 +543,14 @@
     </div>
   </footer>
 
+  <div id="hiOverlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:9999;align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:12px;padding:20px;width:min(520px,94vw);max-height:90vh;display:flex;flex-direction:column;">
+      <h3 style="margin:0 0 4px;color:#0f172a;">🕘 Historial de cambios</h3>
+      <p style="margin:0 0 8px;font-size:12px;color:#64748b;">Últimos 60 guardados: quién, cuándo y qué apartado. Puedes volver a una versión anterior.</p>
+      <div id="hiLista" style="overflow-y:auto;flex:1;"></div>
+      <div style="text-align:right;margin-top:10px;"><button class="btn-act btn-act-outline" onclick="cerrarHistorial()">Cerrar</button></div>
+    </div>
+  </div>
   <div id="certMasivo"></div>
   <div id="asOverlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:9999;align-items:center;justify-content:center;">
     <div style="background:#fff;border-radius:12px;padding:20px;width:min(460px,94vw);max-height:90vh;display:flex;flex-direction:column;">
