@@ -1027,8 +1027,8 @@
     // Pega aquí la URL y la clave "anon public" de tu proyecto:
     // Supabase → Project Settings → API
     // ============================================================
-    const SUPABASE_URL = "https://TU-PROYECTO.supabase.co";
-    const SUPABASE_ANON_KEY = "TU_CLAVE_ANON_PUBLIC";
+    const SUPABASE_URL = "https://rwvdvudbsbwpopbdfcto.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_DTF1qX-US3Njuq6B5smcdA_dP8PUMZd";   // acepta la clave "Publishable" (sb_publishable_...) o la "anon" antigua (eyJ...)
     const SUPABASE_TABLA = "stem_data";
 
     const store = {
@@ -1037,7 +1037,10 @@
       timers: {},
       _cfg() { return !SUPABASE_URL.includes("TU-PROYECTO") && !SUPABASE_ANON_KEY.includes("TU_CLAVE"); },
       _h() {
-        return { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY, "Content-Type": "application/json" };
+        // Las claves nuevas (sb_publishable_...) solo van en "apikey"; las antiguas (eyJ...) también en Authorization
+        const h = { "apikey": SUPABASE_ANON_KEY, "Content-Type": "application/json" };
+        if (!SUPABASE_ANON_KEY.startsWith("sb_")) h["Authorization"] = "Bearer " + SUPABASE_ANON_KEY;
+        return h;
       },
       getItem(k) { return Object.prototype.hasOwnProperty.call(this.cache, k) ? this.cache[k] : null; },
       setItem(k, v) {
