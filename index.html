@@ -501,6 +501,20 @@
       [contenteditable="true"] { outline: none !important; background: transparent !important; }
     }
   </style>
+  <style>
+    /* MODO SOLO LECTURA: sin sesión no se puede editar (la protección real está en Supabase) */
+    body.solo-lectura .input-edit,
+    body.solo-lectura table input,
+    body.solo-lectura table select,
+    body.solo-lectura table textarea,
+    body.solo-lectura [contenteditable] { pointer-events: none; }
+    body.solo-lectura .btn-act[onclick*="guardar"],
+    body.solo-lectura .btn-act[onclick*="agregar"],
+    body.solo-lectura .btn-act[onclick*="eliminar"],
+    body.solo-lectura .btn-act[onclick*="restaurar"],
+    body.solo-lectura .btn-act[onclick*="abrirGestionDocentes"],
+    body.solo-lectura .btn-action[onclick*="restablecer"] { display: none !important; }
+  </style>
 </head>
 <body>
 
@@ -521,6 +535,7 @@
       <button class="btn-action" onclick="window.print()" title="Imprimir reporte o certificado">
         🖨️ Imprimir
       </button>
+      <button class="btn-action" id="btnSesion" onclick="manejarSesion()">🔐 Iniciar sesión</button>
       <button class="btn-action" onclick="restablecerDatos()" title="Restablecer datos originales del modelo">
         🔄 Restablecer
       </button>
@@ -1021,29 +1036,92 @@
     </div>
   </footer>
 
+  <div id="loginOverlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:9999;align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:12px;padding:24px;width:min(360px,92vw);box-shadow:0 20px 50px rgba(0,0,0,.3);">
+      <h3 style="margin:0 0 4px;color:#0f172a;">🔐 Acceso de editores</h3>
+      <p style="margin:0 0 14px;font-size:12px;color:#64748b;">Solo el personal autorizado puede modificar los datos.</p>
+      <label style="font-size:12px;font-weight:700;color:#475569;">Correo</label>
+      <input id="loginEmail" type="email" autocomplete="username" style="width:100%;box-sizing:border-box;padding:8px;margin:4px 0 10px;border:1px solid #cbd5e1;border-radius:6px;" onkeydown="if(event.key==='Enter')enviarLogin()">
+      <label style="font-size:12px;font-weight:700;color:#475569;">Contraseña</label>
+      <input id="loginPass" type="password" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:8px;margin:4px 0 6px;border:1px solid #cbd5e1;border-radius:6px;" onkeydown="if(event.key==='Enter')enviarLogin()">
+      <div id="loginError" style="min-height:18px;font-size:12px;color:#dc2626;margin-bottom:8px;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn-act btn-act-outline" onclick="cerrarLogin()">Cancelar</button>
+        <button class="btn-act btn-act-primary" onclick="enviarLogin()">Entrar</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ============================================================
-    // CONEXIÓN A SUPABASE  (reemplaza el uso directo de localStorage)
-    // Pega aquí la URL y la clave "anon public" de tu proyecto:
-    // Supabase → Project Settings → API
+    // CONEXIÓN A SUPABASE + INICIO DE SESIÓN
+    // Ver datos: cualquier persona. Guardar/editar: solo usuarios con sesión.
     // ============================================================
     const SUPABASE_URL = "https://rwvdvudbsbwpopbdfcto.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_DTF1qX-US3Njuq6B5smcdA_dP8PUMZd";   // acepta la clave "Publishable" (sb_publishable_...) o la "anon" antigua (eyJ...)
+    const SUPABASE_ANON_KEY = "sb_publishable_DTF1qX-US3Njuq6B5smcdA_dP8PUMZd";
     const SUPABASE_TABLA = "stem_data";
+    const CLAVE_SESION = "sb_sesion_stem";
 
     const store = {
       cache: {},
       remoto: false,
       timers: {},
+      sesion: null,   // { access_token, refresh_token, expires_at, email }
+
       _cfg() { return !SUPABASE_URL.includes("TU-PROYECTO") && !SUPABASE_ANON_KEY.includes("TU_CLAVE"); },
       _h() {
-        // Las claves nuevas (sb_publishable_...) solo van en "apikey"; las antiguas (eyJ...) también en Authorization
         const h = { "apikey": SUPABASE_ANON_KEY, "Content-Type": "application/json" };
-        if (!SUPABASE_ANON_KEY.startsWith("sb_")) h["Authorization"] = "Bearer " + SUPABASE_ANON_KEY;
+        if (this.sesion) h["Authorization"] = "Bearer " + this.sesion.access_token;
+        else if (!SUPABASE_ANON_KEY.startsWith("sb_")) h["Authorization"] = "Bearer " + SUPABASE_ANON_KEY;
         return h;
       },
+      puedeEditar() { return !!this.sesion; },
+
+      // ---------- sesión ----------
+      _guardarSesion(d) {
+        this.sesion = {
+          access_token: d.access_token,
+          refresh_token: d.refresh_token,
+          expires_at: Math.floor(Date.now() / 1000) + (d.expires_in || 3600),
+          email: (d.user && d.user.email) || (this.sesion && this.sesion.email) || ""
+        };
+        try { window.localStorage.setItem(CLAVE_SESION, JSON.stringify(this.sesion)); } catch (e) {}
+      },
+      _borrarSesion() {
+        this.sesion = null;
+        try { window.localStorage.removeItem(CLAVE_SESION); } catch (e) {}
+      },
+      async _refrescar() {
+        if (!this.sesion) return false;
+        try {
+          const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+            method: "POST",
+            headers: { "apikey": SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ refresh_token: this.sesion.refresh_token })
+          });
+          if (!r.ok) throw new Error(r.status);
+          this._guardarSesion(await r.json());
+          return true;
+        } catch (e) { this._borrarSesion(); return false; }
+      },
+      async _tokenVigente() {
+        if (this.sesion && this.sesion.expires_at - 60 < Date.now() / 1000) await this._refrescar();
+      },
+      async login(email, password) {
+        const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+          method: "POST",
+          headers: { "apikey": SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email, password: password })
+        });
+        if (!r.ok) throw new Error("credenciales");
+        this._guardarSesion(await r.json());
+      },
+      logout() { this._borrarSesion(); },
+
+      // ---------- datos ----------
       getItem(k) { return Object.prototype.hasOwnProperty.call(this.cache, k) ? this.cache[k] : null; },
       setItem(k, v) {
+        if (!this.puedeEditar()) { this._aviso("🔒 Inicia sesión para guardar cambios."); return; }
         this.cache[k] = v;
         try { window.localStorage.setItem(k, v); } catch (e) {}   // respaldo local
         if (!this.remoto) return;
@@ -1051,29 +1129,36 @@
         this.timers[k] = setTimeout(() => this._subir(k, v), 500);
       },
       removeItem(k) {
+        if (!this.puedeEditar()) { this._aviso("🔒 Inicia sesión para guardar cambios."); return; }
         delete this.cache[k];
         try { window.localStorage.removeItem(k); } catch (e) {}
         if (!this.remoto) return;
         clearTimeout(this.timers[k]);
-        fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLA}?key=eq.${encodeURIComponent(k)}`, { method: "DELETE", headers: this._h() })
+        this._tokenVigente().then(() =>
+          fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLA}?key=eq.${encodeURIComponent(k)}`, { method: "DELETE", headers: this._h() }))
           .then(r => { if (!r.ok) throw new Error(r.status); })
           .catch(() => this._aviso("⚠️ No se pudo borrar en Supabase."));
       },
       async _subir(k, v) {
         try {
+          await this._tokenVigente();
+          if (!this.sesion) throw new Error("sin sesión");
           const r = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLA}?on_conflict=key`, {
             method: "POST",
             headers: { ...this._h(), "Prefer": "resolution=merge-duplicates,return=minimal" },
             body: JSON.stringify([{ key: k, value: JSON.parse(v), updated_at: new Date().toISOString() }])
           });
+          if (r.status === 401 || r.status === 403) { this._borrarSesion(); this.actualizarUI(); this._aviso("🔒 Tu sesión expiró o no tienes permiso. Inicia sesión de nuevo."); return; }
           if (!r.ok) throw new Error(r.status + " " + (await r.text()));
         } catch (e) {
           console.error("Supabase:", e);
-          this._aviso("⚠️ No se pudo guardar en Supabase. Los cambios quedan solo en este navegador.");
+          this._aviso("⚠️ No se pudo guardar en Supabase. Revisa tu conexión.");
         }
       },
       async cargar() {
-        // 1) respaldo local (por si no hay conexión)
+        try { const g = window.localStorage.getItem(CLAVE_SESION); if (g) this.sesion = JSON.parse(g); } catch (e) {}
+        if (this.sesion) await this._tokenVigente();
+
         const local = {};
         try { for (let i = 0; i < window.localStorage.length; i++) { const k = window.localStorage.key(i); if (k.startsWith("stem_")) local[k] = window.localStorage.getItem(k); } } catch (e) {}
         this.cache = { ...local };
@@ -1086,9 +1171,11 @@
           filas.forEach(f => { remotas[f.key] = JSON.stringify(f.value); });
           this.cache = { ...remotas };
           this.remoto = true;
-          // 2) migración: lo que exista en este navegador y no esté en Supabase se sube una sola vez
-          for (const k of Object.keys(local)) {
-            if (!(k in remotas)) { this.cache[k] = local[k]; await this._subir(k, local[k]); }
+          // migración: solo un editor con sesión sube lo que exista en este navegador y falte en Supabase
+          if (this.sesion) {
+            for (const k of Object.keys(local)) {
+              if (!(k in remotas)) { this.cache[k] = local[k]; await this._subir(k, local[k]); }
+            }
           }
         } catch (e) {
           console.error("Supabase:", e);
@@ -1096,8 +1183,55 @@
           this._aviso("⚠️ Sin conexión con Supabase: se muestran los datos locales.");
         }
       },
-      _aviso(msg) { setTimeout(() => { try { mostrarToast(msg); } catch (e) { console.warn(msg); } }, 300); }
+      _aviso(msg) { setTimeout(() => { try { mostrarToast(msg); } catch (e) { console.warn(msg); } }, 300); },
+
+      // ---------- interfaz de sesión ----------
+      actualizarUI() {
+        const editor = this.puedeEditar();
+        document.body.classList.toggle("solo-lectura", !editor);
+        const b = document.getElementById("btnSesion");
+        if (b) {
+          b.textContent = editor ? "🚪 Cerrar sesión" : "🔐 Iniciar sesión";
+          b.title = editor ? ("Sesión: " + this.sesion.email) : "Solo los editores autorizados pueden guardar cambios";
+        }
+        const badge = document.querySelector(".badge-sync");
+        if (badge) badge.textContent = editor ? ("Editor: " + this.sesion.email) : "Modo solo lectura";
+      }
     };
+
+    function manejarSesion() {
+      if (store.puedeEditar()) {
+        store.logout();
+        store.actualizarUI();
+        mostrarToast("👋 Sesión cerrada. Ahora solo puedes ver los datos.");
+        store.cargar().then(() => { cargarEstado(); store.actualizarUI(); });
+      } else {
+        document.getElementById("loginOverlay").style.display = "flex";
+        document.getElementById("loginEmail").focus();
+      }
+    }
+    function cerrarLogin() {
+      document.getElementById("loginOverlay").style.display = "none";
+      document.getElementById("loginError").textContent = "";
+      document.getElementById("loginPass").value = "";
+    }
+    async function enviarLogin() {
+      const email = document.getElementById("loginEmail").value.trim();
+      const pass = document.getElementById("loginPass").value;
+      const err = document.getElementById("loginError");
+      err.textContent = "";
+      if (!email || !pass) { err.textContent = "Escribe tu correo y tu contraseña."; return; }
+      try {
+        await store.login(email, pass);
+        cerrarLogin();
+        await store.cargar();
+        cargarEstado();
+        store.actualizarUI();
+        mostrarToast("✅ Sesión iniciada. Ya puedes editar y guardar.");
+      } catch (e) {
+        err.textContent = "Correo o contraseña incorrectos.";
+      }
+    }
   </script>
 
   <script>
@@ -2337,6 +2471,7 @@
     window.onload = async function() {
       await store.cargar();
       cargarEstado();
+      store.actualizarUI();
     };
   </script>
 </body>
