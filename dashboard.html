@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <title>Sistema Integral de Seguimiento y Analítica STEM - FUNDACIÓN EDUTECH SOCIAL</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📊</text></svg>">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="brand-section">
+      <div class="brand-logo">📊</div>
+      <div class="brand-text">
+        <h1>SISTEMA INTEGRAL DE SEGUIMIENTO Y ANALÍTICA STEM</h1>
+        <p>Dashboard Ejecutivo &bull; FUNDACIÓN EDUTECH SOCIAL-Semillero de Robótica UCALDAS</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="index.html" class="btn-action" title="Volver a la página de inicio">🏠 Inicio</a>
+      <span class="badge-sync">Datos Sincronizados en Vivo</span>
+      <a href="Dashboard_STEM_VBA.xlsm" class="btn-action btn-download" download title="Descargar libro Excel original con macros">
+        📥 Descargar .xlsm
+      </a>
+      <button class="btn-action" onclick="window.print()" title="Imprimir reporte o certificado">
+        🖨️ Imprimir
+      </button>
+      <button class="btn-action" id="btnSesion" onclick="manejarSesion()">🔐 Iniciar sesión</button>
+      <button class="btn-action" onclick="restablecerDatos()" title="Restablecer datos originales del modelo">
+        🔄 Restablecer
+      </button>
+    </div>
+  </header>
+
+  <!-- PESTAÑAS (TABS) -->
+  <nav class="tabs-nav" id="tabsNav">
+    <button class="tab-btn active" onclick="mostrarPestaña('tab-dashboard', this)">
+      <span>📊</span><span>Dashboard</span>
+    </button>
+    <button class="tab-btn" onclick="mostrarPestaña('tab-consolidada', this)">
+      <span>📋</span><span>Base Consolidada</span>
+    </button>
+    <button class="tab-btn" onclick="mostrarPestaña('tab-estudiantes', this)">
+      <span>👥</span><span>Estudiantes</span>
+    </button>
+    <button class="tab-btn" onclick="mostrarPestaña('tab-evaluaciones', this)">
+      <span>📝</span><span>Evaluaciones</span>
+    </button>
+    <button class="tab-btn" onclick="mostrarPestaña('tab-competencias', this)">
+      <span>🎯</span><span>Competencias STEM</span>
+    </button>
+    <button class="tab-btn" onclick="mostrarPestaña('tab-proyectos', this)">
+      <span>🚀</span><span>Proyectos & ODS</span>
+    </button>
+    <button class="tab-btn" onclick="mostrarPestaña('tab-pivots', this)">
+      <span>📈</span><span>Tablas Dinámicas</span>
+    </button>
+    <button class="tab-btn" onclick="mostrarPestaña('tab-certificados', this)">
+      <span>🎓</span><span>Certificados</span>
+    </button>
+  </nav>
+
+  <!-- CONTENIDO DE PESTAÑAS -->
+  <main>
+
+    <!-- 1. DASHBOARD -->
+    <section id="tab-dashboard" class="tab-content active">
+      <!-- KPIS PRINCIPALES -->
+      <div class="kpi-grid">
+        <div class="kpi-card" style="border-left-color: #1e40af;">
+          <span class="kpi-title" style="color: #1e40af;">Total Matriculados</span>
+          <span class="kpi-value" id="dashKpiTotal">20</span>
+          <span class="kpi-desc">Estudiantes activos en semillero</span>
+        </div>
+        <div class="kpi-card" style="border-left-color: #059669;">
+          <span class="kpi-title" style="color: #059669;">% Aprobación</span>
+          <span class="kpi-value" id="dashKpiAprob">90.0%</span>
+          <span class="kpi-desc">Promedio final &ge; 70.0</span>
+        </div>
+        <div class="kpi-card" style="border-left-color: #dc2626;">
+          <span class="kpi-title" style="color: #dc2626;">Riesgo Académico</span>
+          <span class="kpi-value" id="dashKpiRiesgo" style="color: #dc2626;">2</span>
+          <span class="kpi-desc">Requieren acompañamiento</span>
+        </div>
+        <div class="kpi-card" style="border-left-color: #0e7490;">
+          <span class="kpi-title" style="color: #0e7490;">Asistencia Promedio</span>
+          <span class="kpi-value" id="dashKpiAsis">91.8%</span>
+          <span class="kpi-desc">Meta institucional &ge; 90%</span>
+        </div>
+        <div class="kpi-card" style="border-left-color: #7c3aed;">
+          <span class="kpi-title" style="color: #7c3aed;">Proyectos STEM</span>
+          <span class="kpi-value" id="dashKpiProy">8</span>
+          <span class="kpi-desc">Articulados a metas ODS</span>
+        </div>
+      </div>
+
+      <!-- SEGMENTADORES (SLICERS) EN VIVO -->
+      <div class="slicers-bar">
+        <span style="font-weight: 700; font-size: 13px; color: #0f172a;">🔍 Filtros Rápidos (Slicers):</span>
+        <div class="slicer-group">
+          <label>Nivel:</label>
+          <select id="slicerNivel" class="slicer-select" onchange="aplicarFiltrosDashboard()">
+            <option value="TODOS">Todos los Niveles</option>
+            <option value="Exploradores">Exploradores</option>
+            <option value="Creadores">Creadores</option>
+            <option value="Innovadores">Innovadores</option>
+            <option value="Desarrolladores">Desarrolladores</option>
+            <option value="Ingenieros">Ingenieros</option>
+          </select>
+        </div>
+        <div class="slicer-group">
+          <label>Institución:</label>
+          <select id="slicerInst" class="slicer-select" onchange="aplicarFiltrosDashboard()">
+            <option value="TODOS">Todas las Instituciones</option>
+          </select>
+        </div>
+        <div class="slicer-group">
+          <label>Docente:</label>
+          <select id="slicerDoc" class="slicer-select" onchange="aplicarFiltrosDashboard()">
+            <option value="TODOS">Todos los Docentes</option>
+            <option value="Carlos Ramirez">Carlos Ramirez</option>
+            <option value="Ana Martinez">Ana Martinez</option>
+            <option value="Laura Restrepo">Laura Restrepo</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- LOS 8 GRÁFICOS DINÁMICOS RECALCULADOS EN TIEMPO REAL -->
+      <div class="charts-grid-2">
+        <div class="chart-panel">
+          <h3>1. Rendimiento por Nivel STEM <span class="badge">Promedio Ponderado</span></h3>
+          <div id="chartRendNivel"></div>
+        </div>
+        <div class="chart-panel">
+          <h3>2. Distribución de Estudiantes <span class="badge">Conteo & %</span></h3>
+          <div id="chartDistNivel"></div>
+        </div>
+        <div class="chart-panel">
+          <h3>3. Rendimiento Comparativo por Docente <span class="badge">Barras Horizontales</span></h3>
+          <div id="chartRendDoc"></div>
+        </div>
+        <div class="chart-panel">
+          <h3>4. Comparativo por Institución <span class="badge">Promedio vs Asistencia</span></h3>
+          <div id="chartCompInst"></div>
+        </div>
+        <div class="chart-panel">
+          <h3>5. Seguimiento de Asistencia por Nivel <span class="badge">Semáforo</span></h3>
+          <div id="chartAsisNivel"></div>
+        </div>
+        <div class="chart-panel">
+          <h3>6. Competencias STEM <span class="badge">Rúbricas</span></h3>
+          <div id="chartCompetencias"></div>
+        </div>
+        <div class="chart-panel">
+          <h3>7. Alertas Académicas por Nivel <span class="badge">OK vs ALERTA</span></h3>
+          <div id="chartAlertas"></div>
+        </div>
+        <div class="chart-panel">
+          <h3>8. Distribución de Proyectos STEM por ODS <span class="badge">Metas Globales</span></h3>
+          <div id="chartProyODS"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. BASE CONSOLIDADA -->
+    <section id="tab-consolidada" class="tab-content">
+      <div class="tab-header-bar">
+        <div class="tab-header-title">
+          <h2>📋 Base Consolidada Analítica</h2>
+          <p>Cruce automatizado en tiempo real entre matrícula y calificaciones con semáforos académicos.</p>
+        </div>
+        <div class="tab-header-actions">
+          <input type="text" id="filtroConsolidada" placeholder="Buscar por nombre o ID..." class="input-edit" style="width: 220px;" oninput="renderTablaConsolidada()">
+          <button class="btn-act btn-act-outline" onclick="exportarCSV()">📥 Exportar CSV</button>
+        </div>
+      </div>
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre Completo</th>
+              <th>Documento</th>
+              <th>Edad</th>
+              <th>Género</th>
+              <th>Institución</th>
+              <th>Nivel STEM</th>
+              <th>Docente</th>
+              <th style="text-align: center;">Promedio Final</th>
+              <th style="text-align: center;">Asistencia</th>
+              <th style="text-align: center;">Estado Académico</th>
+              <th style="text-align: center;">Alerta Asistencia</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyConsolidada"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. ESTUDIANTES -->
+    <section id="tab-estudiantes" class="tab-content">
+      <div class="tab-header-bar">
+        <div class="tab-header-title">
+          <h2>👥 Maestro de Estudiantes (Editable en Vivo)</h2>
+          <p>Modifica directamente los nombres, instituciones y datos. Todo cambio se refleja inmediatamente en todas las páginas.</p>
+        </div>
+        <div class="tab-header-actions">
+          <select id="ordenEst" class="slicer-select" onchange="ordenarEstudiantes(this.value)" title="Ordenar estudiantes">
+            <option value="">↕ Ordenar por…</option>
+            <option value="apellido">Apellido (A–Z)</option>
+            <option value="nombre">Nombre (A–Z)</option>
+            <option value="doc">N.º de documento</option>
+          </select>
+          <button class="btn-act btn-act-outline" onclick="document.getElementById('archivoImport').click()">📤 Importar Excel/CSV</button>
+          <button class="btn-act btn-act-primary" onclick="abrirAsistencia()">📅 Registrar asistencia</button>
+          <button class="btn-act btn-act-outline" onclick="abrirHistorial()">🕘 Historial</button>
+          <button class="btn-act btn-act-outline" onclick="descargarRespaldo()">🗄️ Respaldo</button>
+          <button class="btn-act btn-act-outline" onclick="document.getElementById('archivoRespaldo').click()">♻️ Restaurar respaldo</button>
+          <input type="file" id="archivoImport" accept=".xlsx,.xls,.csv" style="display:none" onchange="importarEstudiantes(this)">
+          <input type="file" id="archivoRespaldo" accept=".json" style="display:none" onchange="restaurarRespaldo(this)">
+          <button class="btn-act btn-act-outline" onclick="agregarNuevaInstitucion()">🏛️ Nueva Institución</button>
+          <button class="btn-act btn-act-outline" onclick="agregarNuevoDocente()">👨‍🏫 Nuevo Docente</button>
+          <button class="btn-act btn-act-outline" onclick="abrirGestionDocentes()">📋 Administrar Docentes</button>
+          <button class="btn-act btn-act-primary" onclick="agregarEstudiante()">➕ Nuevo Estudiante</button>
+          <button class="btn-act btn-act-success" onclick="guardarCambios()">💾 Guardar Datos</button>
+        </div>
+      </div>
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 70px;">ID</th>
+              <th>Nombre del Estudiante</th>
+              <th style="width: 120px;">Documento</th>
+              <th style="width: 65px;">Edad</th>
+              <th style="width: 80px;">Género</th>
+              <th style="width: 180px;">Institución (Editable)</th>
+              <th style="width: 130px;">Nivel STEM</th>
+              <th style="width: 170px;">Docente Tutor (Editable)</th>
+              <th style="width: 85px;">Estado</th>
+              <th style="width: 45px; text-align: center;"></th>
+            </tr>
+          </thead>
+          <tbody id="tbodyEstudiantes"></tbody>
+        </table>
+      </div>
+      <!-- DATALISTS DINÁMICOS PARA AUTOCOMPLETAR Y AGREGAR EN VIVO -->
+      <datalist id="dlInstituciones"></datalist>
+      <datalist id="dlDocentes"></datalist>
+
+      <!-- MODAL PARA ADMINISTRAR Y ELIMINAR DOCENTES TUTORES -->
+      <div id="modalDocentes" style="display: none; position: fixed; z-index: 10001; left: 0; top: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(2px);">
+        <div style="background: #ffffff; max-width: 520px; margin: 70px auto; border-radius: 12px; padding: 24px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); border: 1px solid #e2e8f0;">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 16px;">
+            <h3 style="margin: 0; color: #0f172a; font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px;">
+              👨‍🏫 Gestión de Docentes Formadores
+            </h3>
+            <button style="border: none; background: transparent; font-size: 20px; cursor: pointer; color: #64748b; line-height: 1;" onclick="cerrarGestionDocentes()">✕</button>
+          </div>
+          <div style="margin-bottom: 16px; display: flex; gap: 8px;">
+            <input type="text" id="inputNuevoDocenteModal" class="input-edit" placeholder="Nombre completo del nuevo docente..." style="flex: 1;">
+            <button class="btn-act btn-act-primary" onclick="agregarDocenteDesdeModal()">➕ Agregar</button>
+          </div>
+          <p style="font-size: 12px; color: #64748b; margin-bottom: 8px; font-weight: 600;">Docentes formadores activos y estudiantes asignados:</p>
+          <div id="listaDocentesModal" style="max-height: 260px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; background: #f8fafc;">
+            <!-- Contenido dinámico -->
+          </div>
+          <div style="margin-top: 18px; display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 11px; color: #94a3b8;">* Al eliminar un docente, sus alumnos quedan pendientes de reasignación.</span>
+            <button class="btn-act btn-act-outline" onclick="cerrarGestionDocentes()">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. EVALUACIONES -->
+    <section id="tab-evaluaciones" class="tab-content">
+      <div class="tab-header-bar">
+        <div class="tab-header-title">
+          <h2>📝 Registro de Evaluaciones y Calificaciones (Editable en Vivo)</h2>
+          <p>Edita cualquier nota parcial o asistencia. El promedio ponderado y semáforo se recalculan al escribir.</p>
+        </div>
+        <div class="tab-header-actions">
+          <span style="font-size: 12px; color: #475569; font-weight: 600;">Fórmula: 10% Diag + 15% Reto1 + 20% Parcial + 35% Proy + 20% Sust</span>
+          <button class="btn-act btn-act-success" onclick="guardarCambios()">💾 Guardar Calificaciones</button>
+        </div>
+      </div>
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 75px;">ID</th>
+              <th>Nombre del Estudiante</th>
+              <th style="width: 80px; text-align: center;">Diag (10%)</th>
+              <th style="width: 80px; text-align: center;">Reto 1 (15%)</th>
+              <th style="width: 80px; text-align: center;">Parcial (20%)</th>
+              <th style="width: 80px; text-align: center;">Proy (35%)</th>
+              <th style="width: 80px; text-align: center;">Sust (20%)</th>
+              <th style="width: 85px; text-align: center;">Asistencia %</th>
+              <th style="width: 90px; text-align: center;">Promedio Final</th>
+              <th style="width: 90px; text-align: center;">Semáforo</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyEvaluaciones"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. COMPETENCIAS STEM -->
+    <section id="tab-competencias" class="tab-content">
+      <div class="tab-header-bar">
+        <div class="tab-header-title">
+          <h2>🎯 Rúbricas y Competencias STEM (Editable en Vivo)</h2>
+          <p>Añade nuevas competencias, edita puntajes y descripciones. El gráfico y rúbricas del Dashboard se actualizan al instante.</p>
+        </div>
+        <div class="tab-header-actions">
+          <button class="btn-act btn-act-primary" onclick="agregarCompetencia()">➕ Nueva Competencia</button>
+          <button class="btn-act btn-act-success" onclick="guardarCompetencias()">💾 Guardar Competencias</button>
+          <button class="btn-act btn-act-outline" onclick="restaurarCompetencias()">🔄 Restaurar Base</button>
+        </div>
+      </div>
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 90px;">Código</th>
+              <th style="width: 220px;">Competencia STEM</th>
+              <th>Descripción y Enfoque</th>
+              <th style="width: 130px; text-align: center;">Puntaje (0-100)</th>
+              <th style="width: 160px;">Nivel de Dominio</th>
+              <th style="width: 50px; text-align: center;"></th>
+            </tr>
+          </thead>
+          <tbody id="tbodyCompetencias"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. PROYECTOS & ODS -->
+    <section id="tab-proyectos" class="tab-content">
+      <div class="tab-header-bar">
+        <div class="tab-header-title">
+          <h2>🚀 Proyectos de Innovación STEM articulados a ODS (Editable en Vivo)</h2>
+          <p>Añade proyectos de innovación, asigna tutores y metas ODS. El conteo y gráfico del Dashboard se recalculan en tiempo real.</p>
+        </div>
+        <div class="tab-header-actions">
+          <button class="btn-act btn-act-primary" onclick="agregarProyecto()">➕ Nuevo Proyecto</button>
+          <button class="btn-act btn-act-success" onclick="guardarProyectos()">💾 Guardar Proyectos</button>
+          <button class="btn-act btn-act-outline" onclick="restaurarProyectos()">🔄 Restaurar Base</button>
+        </div>
+      </div>
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 90px;">ID</th>
+              <th style="width: 250px;">Nombre del Proyecto</th>
+              <th style="width: 140px;">Nivel STEM</th>
+              <th style="width: 240px;">Objetivo de Desarrollo Sostenible (ODS)</th>
+              <th style="width: 150px;">Tutor Guía</th>
+              <th style="width: 130px; text-align: center;">Estado</th>
+              <th style="width: 50px; text-align: center;"></th>
+            </tr>
+          </thead>
+          <tbody id="tbodyProyectos"></tbody>
+        </table>
+      </div>
+      <!-- DATALISTS PARA PROYECTOS -->
+      <datalist id="dlODS">
+        <option value="ODS 4 - Educación de Calidad"></option>
+        <option value="ODS 6 - Agua Limpia y Saneamiento"></option>
+        <option value="ODS 7 - Energía Asequible"></option>
+        <option value="ODS 8 - Trabajo Decente"></option>
+        <option value="ODS 9 - Industria e Innovación"></option>
+        <option value="ODS 11 - Ciudades Sostenibles"></option>
+        <option value="ODS 12 - Producción Responsable"></option>
+        <option value="ODS 13 - Acción por el Clima"></option>
+        <option value="ODS 14 - Vida Submarina"></option>
+        <option value="ODS 15 - Vida de Ecosistemas"></option>
+      </datalist>
+    </section>
+
+    <!-- 7. TABLAS DINÁMICAS -->
+    <section id="tab-pivots" class="tab-content">
+      <div class="tab-header-bar">
+        <div class="tab-header-title">
+          <h2>📈 Tablas Dinámicas Consolidadas (Recalculadas en Vivo)</h2>
+          <p>Los 8 indicadores institucionales calculados directamente a partir de las calificaciones y estudiantes actuales.</p>
+        </div>
+      </div>
+      <div class="charts-grid-2">
+        <div class="chart-panel">
+          <h3>TD 1: Rendimiento por Nivel STEM</h3>
+          <table class="data-table" id="ptNivelTable"></table>
+        </div>
+        <div class="chart-panel">
+          <h3>TD 2: Distribución de Estudiantes</h3>
+          <table class="data-table" id="ptDistTable"></table>
+        </div>
+        <div class="chart-panel">
+          <h3>TD 3: Rendimiento por Docente Formador</h3>
+          <table class="data-table" id="ptDocTable"></table>
+        </div>
+        <div class="chart-panel">
+          <h3>TD 4: Comparativo por Institución</h3>
+          <table class="data-table" id="ptInstTable"></table>
+        </div>
+        <div class="chart-panel">
+          <h3>TD 5: Seguimiento de Asistencia por Nivel</h3>
+          <table class="data-table" id="ptAsisTable"></table>
+        </div>
+        <div class="chart-panel">
+          <h3>TD 7: Matriz de Alertas Académicas (OK vs ALERTA)</h3>
+          <table class="data-table" id="ptAlertTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. CERTIFICADOS -->
+    <section id="tab-certificados" class="tab-content">
+      <div class="tab-header-bar">
+        <div class="tab-header-title">
+          <h2>🎓 Generador Oficial de Certificados STEM (Editable en Vivo)</h2>
+          <p>Selecciona a cualquier estudiante o haz clic directamente sobre cualquier texto del certificado para editarlo en tiempo real.</p>
+        </div>
+        <div class="tab-header-actions">
+          <label style="font-size: 13px; font-weight: 600;">Estudiante:</label>
+          <select id="selectCertEst" class="slicer-select" style="min-width: 210px;" onchange="actualizarVistaCertificado()">
+            <!-- Opciones generadas dinámicamente -->
+          </select>
+          <button class="btn-act btn-act-outline" onclick="togglePanelCertificado()">⚙️ Configurar Plantilla</button>
+          <button class="btn-act btn-act-success" onclick="guardarPlantillaCertificado()">💾 Guardar Plantilla</button>
+          <button class="btn-act btn-act-primary" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+          <select id="selCertNivel" class="slicer-select"><option>Exploradores</option><option>Creadores</option><option>Innovadores</option><option>Desarrolladores</option><option>Ingenieros</option></select>
+          <button class="btn-act btn-act-success" onclick="imprimirCertificadosNivel()">🖨️ Certificados del nivel (PDF)</button>
+        </div>
+      </div>
+
+      <!-- PANEL DE PERSONALIZACIÓN Y EDICIÓN RÁPIDA DE PLANTILLA -->
+      <div id="panelEditCert" style="display: none; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px 20px; margin-bottom: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h4 style="margin: 0; color: #0f172a; font-size: 13.5px; font-weight: 700;">🛠️ Configuración de Textos y Firmas Institucionales</h4>
+          <span style="font-size: 11px; color: #64748b;">(Todo cambio se refleja al escribir en el certificado inferior)</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px;">
+          <div>
+            <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 3px;">Institución / Encabezado:</label>
+            <input type="text" id="cfgCertInst" class="input-edit" oninput="sincronizarCertificadoDesdePanel()">
+          </div>
+          <div>
+            <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 3px;">Título del Certificado:</label>
+            <input type="text" id="cfgCertTitulo" class="input-edit" oninput="sincronizarCertificadoDesdePanel()">
+          </div>
+          <div>
+            <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 3px;">Subtítulo / Misión:</label>
+            <input type="text" id="cfgCertSub" class="input-edit" oninput="sincronizarCertificadoDesdePanel()">
+          </div>
+          <div>
+            <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 3px;">Lugar y Emisión:</label>
+            <input type="text" id="cfgCertLugar" class="input-edit" oninput="sincronizarCertificadoDesdePanel()">
+          </div>
+          <div>
+            <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 3px;">Nombre Firmante 1 (Tutor):</label>
+            <input type="text" id="cfgCertSign1Nom" class="input-edit" oninput="sincronizarCertificadoDesdePanel()">
+          </div>
+          <div>
+            <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 3px;">Cargo Firmante 1:</label>
+            <input type="text" id="cfgCertSign1Cargo" class="input-edit" oninput="sincronizarCertificadoDesdePanel()">
+          </div>
+          <div>
+            <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 3px;">Nombre Firmante 2 (Autoridad):</label>
+            <input type="text" id="cfgCertSign2Nom" class="input-edit" oninput="sincronizarCertificadoDesdePanel()">
+          </div>
+          <div>
+            <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 3px;">Cargo Firmante 2:</label>
+            <input type="text" id="cfgCertSign2Cargo" class="input-edit" oninput="sincronizarCertificadoDesdePanel()">
+          </div>
+        </div>
+        <div style="margin-top: 10px; display: flex; justify-content: flex-end; gap: 8px;">
+          <button class="btn-act btn-act-outline" style="font-size: 11px; padding: 4px 10px;" onclick="restaurarPlantillaCertificado()">🔄 Textos Predeterminados</button>
+          <button class="btn-act btn-act-success" style="font-size: 11px; padding: 4px 10px;" onclick="guardarPlantillaCertificado()">💾 Guardar Plantilla</button>
+        </div>
+      </div>
+
+      <!-- VISTA PREVIA DEL CERTIFICADO (TOTALMENTE EDITABLE EN VIVO) -->
+      <div class="cert-hint-banner" style="text-align: center; margin-bottom: 10px; font-size: 12px; color: #475569;">
+        ✏️ <em>Edición directa en vivo: Puedes hacer clic y redactar libremente sobre cualquier texto, nombres o valores dentro del certificado.</em>
+      </div>
+      <div class="cert-preview-card" id="certPreview">
+        <div class="cert-header">
+          <h3 id="certInstitucion" contenteditable="true" spellcheck="false">FUNDACIÓN EDUTECH SOCIAL &bull; SEMILLERO DE ROBÓTICA - UNIVERSIDAD DE CALDAS</h3>
+          <h2 id="certTitulo" contenteditable="true" spellcheck="false">CERTIFICADO DE EXCELENCIA Y APROBACIÓN STEM</h2>
+          <p id="certSubtitulo" contenteditable="true" spellcheck="false" style="font-size: 11px; color: #64748b; margin-top: 4px;">PROGRAMA DE INVESTIGACIÓN, DESARROLLO TECNOLÓGICO Y ROBÓTICA EDUCATIVA</p>
+        </div>
+        <div class="cert-body">
+          <p id="certIntro" contenteditable="true" spellcheck="false">Se otorga con distinción el presente reconocimiento a:</p>
+          <div class="cert-name" id="certNombre" contenteditable="true" spellcheck="false">[NOMBRE DEL ESTUDIANTE]</div>
+          <p>
+            Identificado(a) con documento <strong id="certDoc" contenteditable="true" spellcheck="false">000000000</strong>, por haber culminado y aprobado con éxito las exigencias académicas, retos formativos y proyectos de innovación en el nivel:
+          </p>
+          <p style="font-size: 17px; font-weight: 800; color: #0f172a; margin: 10px 0;" id="certNivel" contenteditable="true" spellcheck="false">[NIVEL STEM]</p>
+          <p>
+            Obteniendo una calificación final ponderada de <strong id="certNota" contenteditable="true" spellcheck="false" style="font-size: 17px; color: #1e40af;">90.0</strong> sobre 100 puntos y una asistencia reglamentaria del <strong id="certAsis" contenteditable="true" spellcheck="false">95.0%</strong>, <span id="certTextoLogro" contenteditable="true" spellcheck="false">acreditando competencias sobresalientes en pensamiento computacional, robótica y desarrollo tecnológico.</span>
+          </p>
+          <p style="margin-top: 15px; font-size: 12.5px; color: #64748b;">
+            <span id="certLugarFecha" contenteditable="true" spellcheck="false">Dado y firmado en Manizales, Caldas, Colombia</span> &bull; Cohorte Académica <span id="certCohorte" contenteditable="true" spellcheck="false">2026-1</span> &bull; Estado: <strong id="certEstado" contenteditable="true" spellcheck="false" style="color: #059669;">APROBADO</strong>
+          </p>
+        </div>
+        <div class="cert-footer">
+          <div class="cert-sign">
+            <div class="cert-sign-line"></div>
+            <div class="cert-sign-name" id="certTutor" contenteditable="true" spellcheck="false">Coordinador STEM</div>
+            <div class="cert-sign-title" id="certTutorCargo" contenteditable="true" spellcheck="false">Docente Formador de Robótica</div>
+          </div>
+          <div class="cert-sign">
+            <div class="cert-sign-line"></div>
+            <div class="cert-sign-name" id="certAutoridad" contenteditable="true" spellcheck="false">Dirección Ejecutiva</div>
+            <div class="cert-sign-title" id="certAutoridadCargo" contenteditable="true" spellcheck="false">Fundación EduTech Social - Semillero UCALDAS</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- TOAST DE NOTIFICACIÓN -->
+  <div id="toast">Datos actualizados correctamente</div>
+
+  <!-- BARRA DE ESTADO INFERIOR -->
+  <footer class="status-bar">
+    <div class="status-left">
+      <span>⚡ Modo Reactivo:</span>
+      <strong id="activeTabLabel" style="color: #2563eb;">Dashboard</strong>
+      <span>&bull;</span>
+      <span>Cálculo Automático Activo</span>
+      <span>&bull;</span>
+      <span>Todas las páginas sincronizadas</span>
+    </div>
+    <div class="status-right">
+      <span>FUNDACIÓN EDUTECH SOCIAL-Semillero de Robótica UCALDAS</span>
+    </div>
+  </footer>
+
+  <div id="hiOverlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:9999;align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:12px;padding:20px;width:min(520px,94vw);max-height:90vh;display:flex;flex-direction:column;">
+      <h3 style="margin:0 0 4px;color:#0f172a;">🕘 Historial de cambios</h3>
+      <p style="margin:0 0 8px;font-size:12px;color:#64748b;">Últimos 60 guardados: quién, cuándo y qué apartado. Puedes volver a una versión anterior.</p>
+      <div id="hiLista" style="overflow-y:auto;flex:1;"></div>
+      <div style="text-align:right;margin-top:10px;"><button class="btn-act btn-act-outline" onclick="cerrarHistorial()">Cerrar</button></div>
+    </div>
+  </div>
+  <div id="certMasivo"></div>
+  <div id="asOverlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:9999;align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:12px;padding:20px;width:min(460px,94vw);max-height:90vh;display:flex;flex-direction:column;">
+      <h3 style="margin:0 0 10px;color:#0f172a;">📅 Asistencia por sesión</h3>
+      <div style="display:flex;gap:8px;margin-bottom:6px;">
+        <input id="asFecha" type="date" class="input-edit" onchange="dibujarAsistencia()">
+        <select id="asNivel" class="slicer-select" onchange="dibujarAsistencia()"></select>
+      </div>
+      <div id="asResumen" style="font-size:12px;color:#64748b;margin-bottom:6px;"></div>
+      <div style="font-size:12px;color:#475569;margin-bottom:4px;">Marcado = presente. Desmarca a quien faltó.</div>
+      <div id="asLista" style="overflow-y:auto;flex:1;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+        <button class="btn-act btn-act-outline" onclick="cerrarAsistencia()">Cancelar</button>
+        <button class="btn-act btn-act-success" onclick="guardarAsistencia()">💾 Guardar sesión</button>
+      </div>
+    </div>
+  </div>
+  <div id="loginOverlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:9999;align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:12px;padding:24px;width:min(360px,92vw);box-shadow:0 20px 50px rgba(0,0,0,.3);">
+      <h3 style="margin:0 0 4px;color:#0f172a;">🔐 Acceso de editores</h3>
+      <p style="margin:0 0 14px;font-size:12px;color:#64748b;">Solo el personal autorizado puede modificar los datos.</p>
+      <label style="font-size:12px;font-weight:700;color:#475569;">Correo</label>
+      <input id="loginEmail" type="email" autocomplete="username" style="width:100%;box-sizing:border-box;padding:8px;margin:4px 0 10px;border:1px solid #cbd5e1;border-radius:6px;" onkeydown="if(event.key==='Enter')enviarLogin()">
+      <label style="font-size:12px;font-weight:700;color:#475569;">Contraseña</label>
+      <input id="loginPass" type="password" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:8px;margin:4px 0 6px;border:1px solid #cbd5e1;border-radius:6px;" onkeydown="if(event.key==='Enter')enviarLogin()">
+      <div id="loginError" style="min-height:18px;font-size:12px;color:#dc2626;margin-bottom:8px;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn-act btn-act-outline" onclick="cerrarLogin()">Cancelar</button>
+        <button class="btn-act btn-act-primary" onclick="enviarLogin()">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="app.js"></script>
+  <script>
+    /* Enlaces directos desde la página de inicio: dashboard.html?tab=estudiantes
+       Se ejecuta cuando app.js termina de cargar los datos de Supabase. */
+    (function () {
+      var t = new URLSearchParams(location.search).get('tab');
+      var previo = window.onload;
+      window.onload = async function () {
+        if (previo) await previo.apply(this, arguments);
+        if (!t) return;
+        var b = document.querySelector('.tab-btn[onclick*="tab-' + t + '"]');
+        if (b) b.click();
+      };
+    })();
+  </script>
+</body>
+</html>
