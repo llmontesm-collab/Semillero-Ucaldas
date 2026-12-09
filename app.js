@@ -669,8 +669,8 @@
     }
 
     // ACTUALIZACIÓN DE TODAS LAS PÁGINAS
-    // Ordena los estudiantes por número de ID (EST001, EST002, ...) sin cambiar los IDs,
-    // para no romper referencias (asistencia, certificados, fotos).
+    // Ordena los estudiantes por número de ID y los renumera de forma consecutiva:
+    // EST001, EST002, EST003... También actualiza los IDs guardados en la asistencia (ausentes).
     function ordenarEstudiantesPorId() {
       const num = e => {
         const m = String(e.id || "").match(/(\d+)/);
@@ -680,6 +680,34 @@
         .map((e, i) => ({ e, i }))
         .sort((a, b) => (num(a.e) - num(b.e)) || (a.i - b.i))
         .map(x => x.e);
+
+      const mapa = {};            // ID antiguo -> ID nuevo
+      let cambio = false;
+      estudiantes.forEach((e, i) => {
+        const nuevo = "EST" + String(i + 1).padStart(3, "0");
+        if (e.id !== nuevo) {
+          if (!(e.id in mapa)) mapa[e.id] = nuevo;
+          e.id = nuevo;
+          cambio = true;
+        }
+      });
+      if (!cambio) return;
+
+      // Asistencia: reasignar IDs; se descartan ausencias de estudiantes que ya no existen
+      const vigentes = new Set(estudiantes.map(e => e.id));
+      if (typeof sesiones !== "undefined" && Array.isArray(sesiones)) {
+        sesiones.forEach(ses => {
+          if (!Array.isArray(ses.ausentes)) return;
+          ses.ausentes = [...new Set(ses.ausentes.map(id => (id in mapa ? mapa[id] : id)))]
+            .filter(id => vigentes.has(id));
+        });
+      }
+
+      // Guardar (en Supabase) solo si hay una sesión de editor iniciada
+      if (store.puedeEditar()) {
+        store.setItem("stem_estudiantes_v3", JSON.stringify(estudiantes));
+        store.setItem("stem_sesiones_v1", JSON.stringify(sesiones));
+      }
     }
 
     function actualizarTodasLasPaginas() {
