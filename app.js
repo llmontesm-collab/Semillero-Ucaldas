@@ -480,7 +480,8 @@
     }
 
     function agregarEstudiante() {
-      const nuevoId = "EST" + String(estudiantes.length + 1).padStart(3, '0');
+      const maxNum = estudiantes.reduce((m, e) => Math.max(m, parseInt(String(e.id).replace(/\D/g, ""), 10) || 0), 0);
+      const nuevoId = "EST" + String(maxNum + 1).padStart(3, '0');
       estudiantes.push({
         id: nuevoId,
         nombre: "Nuevo Estudiante",
@@ -668,7 +669,21 @@
     }
 
     // ACTUALIZACIÓN DE TODAS LAS PÁGINAS
+    // Ordena los estudiantes por número de ID (EST001, EST002, ...) sin cambiar los IDs,
+    // para no romper referencias (asistencia, certificados, fotos).
+    function ordenarEstudiantesPorId() {
+      const num = e => {
+        const m = String(e.id || "").match(/(\d+)/);
+        return m ? parseInt(m[1], 10) : Number.MAX_SAFE_INTEGER;
+      };
+      estudiantes = estudiantes
+        .map((e, i) => ({ e, i }))
+        .sort((a, b) => (num(a.e) - num(b.e)) || (a.i - b.i))
+        .map(x => x.e);
+    }
+
     function actualizarTodasLasPaginas() {
+      ordenarEstudiantesPorId();
       renderDatalistInstituciones();
       actualizarSlicerInstituciones();
       renderDatalistDocentes();
