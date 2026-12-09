@@ -145,7 +145,7 @@
       .stairs { grid-template-columns: 1fr; }
       .stairs li { min-height: 0 !important; border-radius: 18px; }
       .stairs-base { display: none; }
-      .nav a:not(.cta) { display: none; }
+      .nav a:not(.cta):not([href*="login"]) { display: none; }
       section { padding: 64px 0; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -167,6 +167,7 @@
         <a href="#niveles">Niveles</a>
         <a href="#metodologia">Metodología</a>
         <a href="#contacto">Contacto</a>
+        <a href="dashboard.html?login=1">Iniciar sesión</a>
         <a class="cta" href="#acceso">Entrar a la plataforma</a>
       </nav>
     </div>
@@ -196,6 +197,7 @@
       <div class="wrap">
         <h2>Entrar a la plataforma</h2>
         <p class="lead">Registra y consulta la información del Semillero de Robótica UCALDAS. Cada botón abre el módulo correspondiente.</p>
+        <p style="margin-top:18px"><a class="btn btn-ghost" href="dashboard.html?login=1">🔐 Iniciar sesión para editar datos</a></p>
 
         <h3 class="group-title">Formularios y registro de datos</h3>
         <div class="cards">

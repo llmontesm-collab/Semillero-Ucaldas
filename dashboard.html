@@ -591,10 +591,12 @@
     /* Enlaces directos desde la página de inicio: dashboard.html?tab=estudiantes
        Se ejecuta cuando app.js termina de cargar los datos de Supabase. */
     (function () {
-      var t = new URLSearchParams(location.search).get('tab');
+      var params = new URLSearchParams(location.search);
+      var t = params.get('tab');
       var previo = window.onload;
       window.onload = async function () {
         if (previo) await previo.apply(this, arguments);
+        if (params.get('login') === '1' && !store.puedeEditar()) manejarSesion();
         if (!t) return;
         var b = document.querySelector('.tab-btn[onclick*="tab-' + t + '"]');
         if (b) b.click();
