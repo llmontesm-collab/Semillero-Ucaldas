@@ -138,6 +138,12 @@
     footer .brand { color: var(--white); font-size: 1.05rem; }
     footer .brand img { background: var(--white); border-radius: 12px; padding: 3px; }
 
+
+    /* ---------- acceso de editores ---------- */
+    .editor-gate { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin-top: 44px; padding: 22px 26px; background: var(--sky); border-left: 8px solid var(--navy); border-radius: 6px 20px 20px 6px; }
+    .editor-gate h3 { font-size: 1.25rem; color: var(--navy); }
+    .editor-gate p { color: var(--muted); font-size: .97rem; margin-top: 4px; max-width: 58ch; }
+
     /* ---------- móvil ---------- */
     @media (max-width: 900px) {
       .hero .wrap, .mv { grid-template-columns: 1fr; }
@@ -167,7 +173,7 @@
         <a href="#niveles">Niveles</a>
         <a href="#metodologia">Metodología</a>
         <a href="#contacto">Contacto</a>
-        <a href="dashboard.html?login=1">Iniciar sesión</a>
+        <a href="dashboard.html?login=1">Acceso editores</a>
         <a class="cta" href="#acceso">Entrar a la plataforma</a>
       </nav>
     </div>
@@ -196,63 +202,24 @@
     <section class="access" id="acceso">
       <div class="wrap">
         <h2>Entrar a la plataforma</h2>
-        <p class="lead">Registra y consulta la información del Semillero de Robótica UCALDAS. Cada botón abre el módulo correspondiente.</p>
-        <p style="margin-top:18px"><a class="btn btn-ghost" href="dashboard.html?login=1">🔐 Iniciar sesión para editar datos</a></p>
+        <p class="lead">Consulta los resultados globales del Semillero de Robótica UCALDAS. El registro y la consulta de datos individuales son solo para el equipo editor.</p>
 
-        <h3 class="group-title">Formularios y registro de datos</h3>
-        <div class="cards">
-          <a class="card c-blue" href="dashboard.html?tab=estudiantes">
-            <span class="ico" aria-hidden="true">👥</span>
-            <h3>Estudiantes</h3>
-            <p>Matricula estudiantes, importa listados y registra la asistencia.</p>
-            <span class="go">Abrir formulario</span>
-          </a>
-          <a class="card c-orange" href="dashboard.html?tab=evaluaciones">
-            <span class="ico" aria-hidden="true">📝</span>
-            <h3>Evaluaciones</h3>
-            <p>Ingresa y guarda las calificaciones de cada estudiante.</p>
-            <span class="go">Abrir formulario</span>
-          </a>
-          <a class="card c-green" href="dashboard.html?tab=competencias">
-            <span class="ico" aria-hidden="true">🎯</span>
-            <h3>Competencias STEM</h3>
-            <p>Define y actualiza las competencias que se evalúan.</p>
-            <span class="go">Abrir formulario</span>
-          </a>
-          <a class="card c-purple" href="dashboard.html?tab=proyectos">
-            <span class="ico" aria-hidden="true">🚀</span>
-            <h3>Proyectos y ODS</h3>
-            <p>Registra los proyectos y su relación con los Objetivos de Desarrollo Sostenible.</p>
-            <span class="go">Abrir formulario</span>
-          </a>
-        </div>
-
-        <h3 class="group-title">Consulta y reportes</h3>
+        <h3 class="group-title">Resultados globales</h3>
         <div class="cards">
           <a class="card c-navy" href="dashboard.html?tab=dashboard">
             <span class="ico" aria-hidden="true">📊</span>
             <h3>Dashboard</h3>
-            <p>Indicadores de matrícula, aprobación, asistencia y riesgo académico.</p>
+            <p>Indicadores generales de matrícula, aprobación y asistencia. No muestra datos de estudiantes.</p>
             <span class="go">Ver indicadores</span>
           </a>
-          <a class="card c-blue" href="dashboard.html?tab=consolidada">
-            <span class="ico" aria-hidden="true">📋</span>
-            <h3>Base de datos</h3>
-            <p>Base consolidada con búsqueda y exportación a CSV.</p>
-            <span class="go">Abrir base de datos</span>
-          </a>
-          <a class="card c-orange" href="dashboard.html?tab=pivots">
-            <span class="ico" aria-hidden="true">📈</span>
-            <h3>Tablas dinámicas</h3>
-            <p>Resúmenes por nivel, docente, institución y asistencia.</p>
-            <span class="go">Ver tablas</span>
-          </a>
-          <a class="card c-green" href="dashboard.html?tab=certificados">
-            <span class="ico" aria-hidden="true">🎓</span>
-            <h3>Certificados</h3>
-            <p>Genera e imprime certificados individuales o por nivel.</p>
-            <span class="go">Crear certificados</span>
-          </a>
+        </div>
+
+        <div class="editor-gate">
+          <div>
+            <h3>¿Eres parte del equipo editor?</h3>
+            <p>Inicia sesión con tu correo autorizado para registrar datos, consultar la base y generar reportes.</p>
+          </div>
+          <a class="btn btn-ghost" href="dashboard.html?login=1">🔐 Acceso editores</a>
         </div>
       </div>
     </section>

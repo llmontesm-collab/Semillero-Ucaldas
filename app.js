@@ -61,8 +61,21 @@
         });
         if (!r.ok) throw new Error("credenciales");
         this._guardarSesion(await r.json());
+        if (!(await this._esEditorServidor())) { this._borrarSesion(); throw new Error("no_editor"); }
       },
-      logout() { this._borrarSesion(); },
+      logout() { this._borrarSesion(); this._limpiarLocal(); },
+      // al cerrar sesión no deben quedar datos de estudiantes guardados en este navegador
+      _limpiarLocal() {
+        try { Object.keys(window.localStorage).filter(k => k.startsWith("stem_")).forEach(k => window.localStorage.removeItem(k)); } catch (e) {}
+      },
+      // Confirma en Supabase que el correo está en la tabla "editores" (función es_editor)
+      async _esEditorServidor() {
+        try {
+          const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/es_editor`, { method: "POST", headers: this._h(), body: "{}" });
+          if (!r.ok) return false;
+          return (await r.json()) === true;
+        } catch (e) { return false; }
+      },
 
       // ---------- datos ----------
       getItem(k) { return Object.prototype.hasOwnProperty.call(this.cache, k) ? this.cache[k] : null; },
@@ -127,6 +140,25 @@
       async cargar() {
         try { const g = window.localStorage.getItem(CLAVE_SESION); if (g) this.sesion = JSON.parse(g); } catch (e) {}
         if (this.sesion) await this._tokenVigente();
+        if (this.sesion && !(await this._esEditorServidor())) this._borrarSesion();
+
+        // Visitante sin sesión: solo datos globales y anonimizados (función datos_publicos en Supabase)
+        if (!this.sesion) {
+          this.cache = {};
+          if (!this._cfg()) return;
+          try {
+            const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/datos_publicos`, { method: "POST", headers: this._h(), body: "{}" });
+            if (!r.ok) throw new Error(r.status + " " + (await r.text()));
+            const d = await r.json();
+            Object.keys(d || {}).forEach(k => { this.cache[k] = JSON.stringify(d[k]); });
+            this.remoto = true;
+          } catch (e) {
+            console.error("Supabase:", e);
+            this.remoto = false;
+            this._aviso("⚠️ No se pudieron cargar los datos globales.");
+          }
+          return;
+        }
 
         const local = {};
         try { for (let i = 0; i < window.localStorage.length; i++) { const k = window.localStorage.key(i); if (k.startsWith("stem_")) local[k] = window.localStorage.getItem(k); } } catch (e) {}
@@ -198,7 +230,7 @@
         store.actualizarUI();
         mostrarToast("✅ Sesión iniciada. Ya puedes editar y guardar.");
       } catch (e) {
-        err.textContent = "Correo o contraseña incorrectos.";
+        err.textContent = (e && e.message === "no_editor") ? "Este correo no está autorizado como editor." : "Correo o contraseña incorrectos.";
       }
     }
   
@@ -349,9 +381,10 @@
       const guardado = store.getItem("stem_estudiantes_v3");
       if (guardado) {
         try { estudiantes = JSON.parse(guardado); }
-        catch (e) { estudiantes = JSON.parse(JSON.stringify(DATOS_INICIALES)); }
+        catch (e) { estudiantes = store.puedeEditar() ? JSON.parse(JSON.stringify(DATOS_INICIALES)) : []; }
       } else {
-        estudiantes = JSON.parse(JSON.stringify(DATOS_INICIALES));
+        // sin sesión de editor nunca se muestran los registros de ejemplo con nombres
+        estudiantes = store.puedeEditar() ? JSON.parse(JSON.stringify(DATOS_INICIALES)) : [];
       }
 
       const instGuardadas = store.getItem("stem_instituciones_v3");

@@ -22,14 +22,14 @@
     <div class="header-actions">
       <a href="index.html" class="btn-action" title="Volver a la página de inicio">🏠 Inicio</a>
       <span class="badge-sync">Datos Sincronizados en Vivo</span>
-      <a href="Dashboard_STEM_VBA.xlsm" class="btn-action btn-download" download title="Descargar libro Excel original con macros">
+      <a href="Dashboard_STEM_VBA.xlsm" class="btn-action btn-download solo-editores" download title="Descargar libro Excel original con macros">
         📥 Descargar .xlsm
       </a>
       <button class="btn-action" onclick="window.print()" title="Imprimir reporte o certificado">
         🖨️ Imprimir
       </button>
       <button class="btn-action" id="btnSesion" onclick="manejarSesion()">🔐 Iniciar sesión</button>
-      <button class="btn-action" onclick="restablecerDatos()" title="Restablecer datos originales del modelo">
+      <button class="btn-action solo-editores" onclick="restablecerDatos()" title="Restablecer datos originales del modelo">
         🔄 Restablecer
       </button>
     </div>
@@ -600,6 +600,55 @@
         if (!t) return;
         var b = document.querySelector('.tab-btn[onclick*="tab-' + t + '"]');
         if (b) b.click();
+      };
+    })();
+  </script>
+  <style id="control-acceso">
+    /* Vista pública: solo el Dashboard con datos globales. Las demás pestañas y acciones son de editores. */
+    body:not(.es-editor) .tab-btn:not([onclick*="tab-dashboard"]),
+    body:not(.es-editor) .tab-content:not(#tab-dashboard),
+    body:not(.es-editor) .solo-editores { display: none !important; }
+  </style>
+  <script>
+    /* Control de acceso en pantalla. La seguridad real de los datos la dan las políticas RLS de Supabase. */
+    (function () {
+      var PROTEGIDAS = ['tab-consolidada','tab-estudiantes','tab-evaluaciones','tab-competencias','tab-proyectos','tab-pivots','tab-certificados'];
+      function esEditor() { try { return typeof store !== 'undefined' && store.puedeEditar() === true; } catch (e) { return false; } }
+      function irAlDashboard() {
+        var b = document.querySelector('.tab-btn[onclick*="tab-dashboard"]');
+        if (b) b.click();
+      }
+      /* Si alguien intenta abrir una pestaña protegida sin ser editor, se le devuelve al Dashboard */
+      var original = window.mostrarPestaña;
+      if (typeof original === 'function') {
+        window.mostrarPestaña = function (id, btn) {
+          if (!esEditor() && PROTEGIDAS.indexOf(id) !== -1) {
+            id = 'tab-dashboard';
+            btn = document.querySelector('.tab-btn[onclick*="tab-dashboard"]') || btn;
+          }
+          return original.call(this, id, btn);
+        };
+      }
+      var estabaEditor = null;
+      function aplicar() {
+        var ed = esEditor();
+        document.body.classList.toggle('es-editor', ed);
+        if (estabaEditor === true && !ed) irAlDashboard();   /* cerró sesión */
+        estabaEditor = ed;
+      }
+      aplicar();
+      setInterval(aplicar, 400);
+      /* Enlace directo a una pestaña protegida sin sesión: pedir el inicio de sesión */
+      var params = new URLSearchParams(location.search);
+      var t = params.get('tab');
+      var previo = window.onload;
+      window.onload = async function () {
+        if (previo) await previo.apply(this, arguments);
+        aplicar();
+        if (t && PROTEGIDAS.indexOf('tab-' + t) !== -1 && !esEditor()) {
+          irAlDashboard();
+          if (typeof manejarSesion === 'function') manejarSesion();
+        }
       };
     })();
   </script>
